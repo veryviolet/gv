@@ -76,6 +76,9 @@ Without a number, the pull request for the current branch is used.`,
 			if names := labelNames(pr.Labels); len(names) > 0 {
 				fmt.Fprintf(ios.Out, "%s\n", cs.Gray("labels: "+strings.Join(names, ", ")))
 			}
+			if pr.ChangedFiles > 0 || pr.Additions > 0 || pr.Deletions > 0 {
+				fmt.Fprintf(ios.Out, "%s\n", cs.Gray(fmt.Sprintf("+%d -%d in %d files", pr.Additions, pr.Deletions, pr.ChangedFiles)))
+			}
 			if len(pr.RequestedReviewers) > 0 {
 				var reviewers []string
 				for _, r := range pr.RequestedReviewers {

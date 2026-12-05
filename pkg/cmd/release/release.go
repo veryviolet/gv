@@ -36,6 +36,7 @@ repository, or be created from --target when the release is published.`,
 	cmd.AddCommand(NewCmdView(f))
 	cmd.AddCommand(NewCmdCreate(f))
 	cmd.AddCommand(NewCmdUpload(f))
+	cmd.AddCommand(NewCmdDownload(f))
 	cmd.AddCommand(NewCmdDelete(f))
 
 	return cmd

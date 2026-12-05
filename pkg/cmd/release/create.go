@@ -52,10 +52,10 @@ release exists.`,
 				return err
 			}
 
-			in := api.CreateReleaseOptionRequest{TagName: api.Ptr(tag)}
-			if title != "" {
-				in.Name = api.Ptr(title)
+			if title == "" {
+				title = tag
 			}
+			in := api.CreateReleaseOptionRequest{TagName: tag, Name: title}
 			if body != "" {
 				in.Body = api.Ptr(body)
 			}

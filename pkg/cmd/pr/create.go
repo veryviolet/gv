@@ -131,9 +131,9 @@ func createRun(ctx context.Context, f *cmdutil.Factory, opts *createOptions) err
 	}
 
 	in := api.CreatePullRequestAPIRequest{
-		Title: api.Ptr(opts.title),
-		Head:  api.Ptr(head),
-		Base:  api.Ptr(base),
+		Title: opts.title,
+		Head:  head,
+		Base:  base,
 	}
 	if body != "" {
 		in.Body = api.Ptr(body)

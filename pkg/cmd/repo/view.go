@@ -90,6 +90,9 @@ func viewRun(ctx context.Context, f *cmdutil.Factory, repo gvrepo.Interface, bra
 		fmt.Fprintf(ios.Out, "description:\t%s\n", r.Description)
 		fmt.Fprintf(ios.Out, "visibility:\t%s\n", visibility(r))
 		fmt.Fprintf(ios.Out, "default-branch:\t%s\n", r.DefaultBranch)
+		if r.Group.Path != "" {
+			fmt.Fprintf(ios.Out, "group:\t%s\n", r.Group.Path)
+		}
 		fmt.Fprintf(ios.Out, "url:\t%s\n", r.HTMLURL)
 		return nil
 	}

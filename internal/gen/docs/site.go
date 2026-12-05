@@ -239,9 +239,13 @@ sudo apk add --allow-untrusted gitverse-cli_%[1]s-r1_x86_64.apk</code></pre>
 	b.WriteString(`
 
 <h2>Авторизация</h2>
-<p>OAuth device flow у GitVerse нет, поэтому токен создаётся в веб-интерфейсе на странице
-<a href="https://gitverse.ru/settings/tokens">настроек</a> и вставляется в <code>gv</code>:</p>
-<pre><code>gv auth login</code></pre>
+<p><code>gv auth login</code> открывает браузер. На странице входа GitVerse используется GigaID.
+Device flow платформа не даёт, поэтому это Authorization Code с PKCE.
+Публичное OAuth-приложение должно зарегистрировать redirect
+<code>http://127.0.0.1:53682/callback</code>, а его client id передаётся так:</p>
+<pre><code>gv auth login --client-id &lt;uuid&gt;</code></pre>
+<p>В CI токен читается из файла: <code>gv auth login --with-token &lt; token.txt</code>.
+Создать его можно на странице <a href="https://gitverse.ru/settings/tokens">настроек</a>.</p>
 <p>Токен хранится в <code>~/.config/gv/hosts.yml</code> с правами <code>0600</code>. Переменные
 <code>GV_TOKEN</code> и <code>GITVERSE_TOKEN</code> имеют приоритет над файлом и на диск не пишутся.
 Чтобы <code>git</code> ходил по HTTPS с тем же токеном — <code>gv auth setup-git</code>.</p>
@@ -259,9 +263,9 @@ gv repo list --template '{{range .}}{{tablerow .full_name .visibility}}{{end}}{{
 <table>
 <tr><th>Аналог в <code>gh</code></th><th>Почему нет</th></tr>
 <tr><td><code>gh pr merge</code></td><td>В API есть только проверка «смержен ли»; эндпоинта на слияние нет</td></tr>
-<tr><td><code>gh pr review</code></td><td>Review-эндпоинтов в спецификации нет</td></tr>
+<tr><td><code>gh pr ready</code></td><td>У обновления pull request нет поля «черновик»</td></tr>
+<tr><td><code>gh label delete</code></td><td>Метку можно создать и изменить, удалить нельзя</td></tr>
 <tr><td><code>gh search repos</code></td><td>Из поиска доступен только поиск пользователей</td></tr>
-<tr><td><code>gh label</code></td><td>Метки только читаются, CRUD нет</td></tr>
 </table>
 `)
 	if version != "" && version != "dev" {

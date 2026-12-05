@@ -60,13 +60,13 @@ man-страницы и автодополнения для bash, zsh и fish.
 
 ```bash
 # Debian, Ubuntu, Astra — .deb выложен сжатым, см. примечание ниже
-gunzip -c gitverse-cli_0.3.2-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
+gunzip -c gitverse-cli_0.4.0-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
 
 # Fedora, RHEL, Alma, Rocky, РЕД ОС
-gunzip -c gitverse-cli-0.3.2-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
+gunzip -c gitverse-cli-0.4.0-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
 
 # Alpine
-sudo apk add --allow-untrusted gitverse-cli_0.3.2-r1_x86_64.apk
+sudo apk add --allow-untrusted gitverse-cli_0.4.0-r1_x86_64.apk
 ```
 
 > **Почему `.deb.gz`, а не `.deb`.** GitVerse проверяет содержимое файла,
@@ -79,8 +79,8 @@ sudo apk add --allow-untrusted gitverse-cli_0.3.2-r1_x86_64.apk
 Для остальных систем — архив с бинарником, man-страницами и автодополнениями:
 
 ```bash
-tar xzf gv_0.3.2_linux_amd64.tar.gz
-sudo install -m755 gv_0.3.2_linux_amd64/bin/gv /usr/local/bin/gv
+tar xzf gv_0.4.0_linux_amd64.tar.gz
+sudo install -m755 gv_0.4.0_linux_amd64/bin/gv /usr/local/bin/gv
 ```
 
 Контрольные суммы всех артефактов — в `SHA256SUMS.gz` рядом с ними.
@@ -99,11 +99,20 @@ make build && sudo install -m755 bin/gv /usr/local/bin/gv
 
 ## Авторизация
 
-OAuth device flow у GitVerse нет, поэтому токен создаётся в веб-интерфейсе —
-[gitverse.ru/settings/tokens](https://gitverse.ru/settings/tokens) — и вставляется в `gv`:
+`gv auth login` открывает браузер. GitVerse не даёт device flow, вход идёт
+Authorization Code с PKCE, а на странице входа — GigaID. Приложение OAuth
+должно быть публичным клиентом и зарегистрировать ровно этот redirect:
+`http://127.0.0.1:53682/callback`. Его client id передаётся один раз:
 
 ```bash
-gv auth login
+gv auth login --client-id <uuid>
+```
+
+Для CI по-прежнему персональный токен со страницы
+[настроек](https://gitverse.ru/settings/tokens):
+
+```bash
+gv auth login --with-token < token.txt
 ```
 
 Неинтерактивно (CI, скрипты):
@@ -129,16 +138,28 @@ gv auth setup-git
 | Команда | Что делает |
 |---|---|
 | `gv auth login\|logout\|status\|token\|setup-git` | Токены и настройка git |
-| `gv repo view\|list\|create\|clone\|fork\|delete` | Репозитории |
-| `gv pr list\|view\|create\|diff\|files\|commits\|checkout\|edit\|close\|reopen` | Pull request'ы |
-| `gv issue list\|view\|create\|comment\|edit\|close\|reopen` | Задачи |
+| `gv repo view\|list\|create\|clone\|fork\|delete\|read-file` | Репозитории |
+| `gv pr list\|view\|create\|diff\|files\|commits\|checkout\|checks\|comment\|review\|edit\|close\|reopen` | Pull request'ы |
+| `gv issue list\|view\|create\|comment\|edit\|close\|reopen\|delete\|develop\|sub` | Задачи |
+| `gv label list\|create\|edit` | Метки |
+| `gv milestone list\|view\|create\|edit\|close\|delete` | Этапы |
+| `gv project list\|view\|create\|edit\|close\|delete\|item-list\|item-add\|item-delete` | Проекты репозитория |
+| `gv org list` | Организации текущего пользователя |
+| `gv group tree\|view\|create\|edit\|delete\|grant` | Группы репозиториев организации |
+| `gv repo migrate` | Импорт репозитория из git, GitHub, Gitea или GitLab |
+| `gv issue types`, `gv issue attach` | Типы задач организации и вложения |
+| `gv run list\|view\|cancel\|rerun\|watch\|download` | Запуски Actions |
+| `gv workflow list\|view\|run` | Workflow и `workflow_dispatch` |
+| `gv variable list\|get\|set\|delete` | Переменные Actions, в том числе `--org` |
+| `gv secret list\|set\|delete` | Секреты Actions, в том числе `--org` |
+| `gv release list\|view\|create\|upload\|download\|delete` | Релизы |
 | `gv package push\|list\|versions\|delete` | Пакеты и образы: публикация в реестры, просмотр, удаление |
-| `gv api` | Сырой запрос к любому из 130 эндпоинтов API |
+| `gv api` | Сырой запрос к любому эндпоинту API |
 | `gv version`, `gv completion` | Версия и автодополнение shell |
 
 Общие соглашения:
 
-- `-R/--repo OWNER/REPO` у `gv pr` и `gv issue` выбирает репозиторий; без него берётся
+- `-R/--repo OWNER/REPO` у команд репозитория выбирает репозиторий; без него берётся
   тот, на который указывает git-remote текущего каталога (приоритет `upstream` → `origin`).
 - `--json`, `--jq <выражение>`, `--template <шаблон>` — машинный вывод. `--jq` использует
   [gojq](https://github.com/itchyny/gojq), `--template` — Go-шаблоны с функциями
@@ -148,8 +169,8 @@ gv auth setup-git
 
 ### `gv api`
 
-Escape-hatch ко всему API, включая то, для чего нет высокоуровневых команд —
-Actions, runners, secrets, variables, releases, webhooks, packages, artifacts.
+Escape-hatch ко всему API, включая то, для чего нет высокоуровневых команд:
+runners, webhooks, группы репозиториев, приглашения в организацию.
 
 ```bash
 gv api /user
@@ -227,16 +248,20 @@ gv package delete gv --version 42     # удалить одну версию
 | Аналог в `gh` | Статус | Причина |
 |---|---|---|
 | `gh pr merge` | нет | В API есть только `GET /pulls/{n}/merge` — проверка «смержен ли». Эндпоинта на слияние нет, мержить нужно из веб-интерфейса |
-| `gh pr review` | нет | Review-эндпоинтов в спецификации нет |
+| `gh pr ready` | нет | У `PATCH /pulls/{n}` нет поля «черновик», снять draft через API нельзя |
+| `gh label delete` | нет | Метку можно создать и изменить, удалить — нет |
 | `gh search repos` | нет | Из поиска доступен только `GET /search/users` |
-| `gh label` | нет | Есть только `GET /issues/{index}/labels` — без CRUD |
 | `gh gist`, `gh notification` | нет | Таких сущностей в API нет |
 
 Отдельные особенности:
 
-- `gv pr create --label-id` принимает **числовые id** меток, а не имена: эндпоинт создания
-  PR требует id, а найти метку по имени API не позволяет. У `gv issue` метки задаются
-  именами — там эндпоинт принимает строки.
+- `gv pr create --label-id` принимает **числовые id** меток: эндпоинт создания PR
+  требует id. Имена смотрит `gv label list`. У `gv issue` метки задаются именами.
+- Удалить метку API не позволяет. Архивную метку `gv label list` скрывает.
+- `gv group` повторяет спецификацию 1.13. На 5 декабря 2026 живой API отвечал
+  `VALIDATION_ERROR` на эти запросы.
+- `gv auth login` не содержит вшитый client id: публичное OAuth-приложение
+  регистрируется один раз, redirect ровно `http://127.0.0.1:53682/callback`.
 - `gv issue edit --label/--assignee` **заменяют** списки целиком, потому что API принимает
   списки, а не дельты.
 - `gv issue list` по умолчанию отфильтровывает pull request'ы: как и в GitHub, они приходят
@@ -254,8 +279,8 @@ make generate   # перегенерация internal/api/types_gen.go из spec
 make cross      # сборка под все платформы в dist/
 ```
 
-Типы ответов и запросов (`internal/api/types_gen.go`, 110 структур) генерируются из
-вендоренной спецификации `spec/openapi-1.8.json` — официального описания
+Типы ответов и запросов (`internal/api/types_gen.go`, 190 структур) генерируются из
+вендоренной спецификации `spec/openapi-1.13.json` — официального описания
 [GitVerse Public API](https://gitverse.ru/gitverse/rest-api-description) в формате
 OpenAPI 2.0. Руками этот файл не правят. Методы эндпоинтов написаны вручную в
 `internal/api/queries.go`: `gv` использует около четверти операций, и читаемые сигнатуры
@@ -297,6 +322,6 @@ GV_DEBUG=1 gv pr list
 
 MIT — см. [LICENSE](LICENSE).
 
-`spec/openapi-1.8.json` — официальное описание API GitVerse, © 2025 GitVerse,
+`spec/openapi-1.13.json` — официальное описание API GitVerse, © 2025 GitVerse,
 тоже под MIT: [spec/LICENSE-GITVERSE](spec/LICENSE-GITVERSE). Зависимости из `go.mod`
 здесь не распространяются и остаются под своими лицензиями.

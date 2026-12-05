@@ -37,7 +37,7 @@ fmt:
 	gofmt -w .
 
 generate:
-	$(GO) run ./internal/gen -spec spec/openapi-1.8.json -out internal/api/types_gen.go
+	$(GO) run ./internal/gen -spec spec/openapi-1.13.json -out internal/api/types_gen.go
 
 tidy:
 	$(GO) mod tidy

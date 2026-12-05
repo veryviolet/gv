@@ -293,6 +293,25 @@ func (c *Client) REST(ctx context.Context, method, path string, body io.Reader, 
 	return nil
 }
 
+// WriteBody performs a request and copies a successful response body to dst.
+// It is the path for endpoints that return a file rather than JSON: raw blobs,
+// release assets and workflow artifacts.
+func (c *Client) WriteBody(ctx context.Context, method, path string, dst io.Writer) error {
+	req, err := c.NewRequest(ctx, method, path, nil)
+	if err != nil {
+		return err
+	}
+	resp, err := c.Do(req)
+	if resp != nil {
+		defer resp.Body.Close()
+	}
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(dst, resp.Body)
+	return err
+}
+
 // RESTWithBody marshals in as JSON and decodes the response into out.
 func (c *Client) RESTWithBody(ctx context.Context, method, path string, in, out any) error {
 	var body io.Reader

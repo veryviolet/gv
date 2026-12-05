@@ -25,6 +25,8 @@ repository with a GitVerse remote and the argument can be omitted.`,
 	cmd.AddCommand(NewCmdClone(f))
 	cmd.AddCommand(NewCmdFork(f))
 	cmd.AddCommand(NewCmdDelete(f))
+	cmd.AddCommand(NewCmdReadFile(f))
+	cmd.AddCommand(NewCmdMigrate(f))
 
 	return cmd
 }

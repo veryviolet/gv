@@ -72,6 +72,12 @@ func NewCmdView(f *cmdutil.Factory) *cobra.Command {
 			if names := labelNames(issue.Labels); len(names) > 0 {
 				fmt.Fprintf(ios.Out, "%s\n", cs.Gray("labels: "+strings.Join(names, ", ")))
 			}
+			if issue.Milestone.Title != "" {
+				fmt.Fprintf(ios.Out, "%s\n", cs.Gray("milestone: "+issue.Milestone.Title))
+			}
+			if issue.Locked {
+				fmt.Fprintf(ios.Out, "%s\n", cs.Gray("locked"))
+			}
 			if len(issue.Assignees) > 0 {
 				var who []string
 				for _, a := range issue.Assignees {

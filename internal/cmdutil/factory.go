@@ -3,10 +3,15 @@ package cmdutil
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
+	"time"
+
+	"github.com/spf13/cobra"
 
 	"gitverse.ru/veryviolet/gv/internal/api"
+	gvauth "gitverse.ru/veryviolet/gv/internal/auth"
 	"gitverse.ru/veryviolet/gv/internal/browser"
 	"gitverse.ru/veryviolet/gv/internal/build"
 	"gitverse.ru/veryviolet/gv/internal/config"
@@ -65,7 +70,10 @@ func NewFactory() *Factory {
 			return nil, err
 		}
 		host := f.Host()
-		token, _ := cfg.Token(host)
+		token, err := refreshedToken(cfg, host)
+		if err != nil {
+			return nil, err
+		}
 		return api.NewClientForHost(host, token, "gv/"+build.Version)
 	}
 
@@ -82,6 +90,18 @@ func NewFactory() *Factory {
 	}
 
 	return f
+}
+
+// AddRepoFlag registers -R/--repo on a command group and points the factory
+// at that repository before any subcommand runs.
+func AddRepoFlag(cmd *cobra.Command, f *Factory) {
+	cmd.PersistentFlags().StringP("repo", "R", "", "Select a repository using the `OWNER/REPO` format")
+	cmd.PersistentPreRunE = func(c *cobra.Command, args []string) error {
+		if nwo, _ := c.Flags().GetString("repo"); nwo != "" {
+			return f.OverrideBaseRepo(nwo)
+		}
+		return nil
+	}
 }
 
 // OverrideHost pins the GitVerse instance, as --hostname does.
@@ -128,4 +148,40 @@ func baseRepoFromRemotes(remotes git.RemoteSet, host string) (gvrepo.Interface, 
 		return nil, fmt.Errorf("none of the git remotes point to %s: %s", host, strings.Join(offHost, ", "))
 	}
 	return nil, ErrNoRepo
+}
+
+// refreshedToken returns the credential to send, renewing an OAuth access
+// token that is expired or about to expire. Personal access tokens and
+// environment tokens are returned unchanged.
+func refreshedToken(cfg *config.Config, host string) (string, error) {
+	token, _ := cfg.Token(host)
+	access, refresh, expiry, clientID, ok := cfg.OAuthSession(host)
+	if !ok || !needsRefresh(expiry) {
+		if ok && access != "" {
+			return access, nil
+		}
+		return token, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	tok, err := gvauth.Refresh(ctx, host, clientID, os.Getenv("GV_OAUTH_CLIENT_SECRET"), refresh)
+	if err != nil {
+		return "", fmt.Errorf("the GitVerse login expired and could not be refreshed: %w", err)
+	}
+	cfg.SetOAuthSession(host, cfg.User(host), tok.AccessToken, tok.RefreshToken, tok.Expiry(time.Now()).UTC().Format(time.RFC3339), clientID)
+	if err := cfg.Write(); err != nil {
+		return "", err
+	}
+	return tok.AccessToken, nil
+}
+
+func needsRefresh(expiry string) bool {
+	if expiry == "" {
+		return false
+	}
+	ts, err := time.Parse(time.RFC3339, expiry)
+	if err != nil {
+		return true
+	}
+	return time.Until(ts) < time.Minute
 }

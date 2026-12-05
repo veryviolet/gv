@@ -30,7 +30,9 @@ Commands that take a pull request accept its number; inside a git checkout the
 pull request for the current branch is found automatically.
 
 Note: the GitVerse API exposes no endpoint for merging a pull request, so gv
-has no "pr merge" command. Merge from the web interface.`,
+has no "pr merge" command. Merge from the web interface. Reviews are
+"pr review"; marking a draft ready is also missing from the API, which has
+no field for it on update.`,
 	}
 
 	cmd.PersistentFlags().StringP("repo", "R", "", "Select a repository using the `OWNER/REPO` format")
@@ -48,6 +50,9 @@ has no "pr merge" command. Merge from the web interface.`,
 	cmd.AddCommand(NewCmdFiles(f))
 	cmd.AddCommand(NewCmdCommits(f))
 	cmd.AddCommand(NewCmdCheckout(f))
+	cmd.AddCommand(NewCmdChecks(f))
+	cmd.AddCommand(NewCmdComment(f))
+	cmd.AddCommand(NewCmdReview(f))
 	cmd.AddCommand(NewCmdEdit(f))
 	cmd.AddCommand(NewCmdClose(f))
 	cmd.AddCommand(NewCmdReopen(f))
@@ -123,7 +128,7 @@ func stateLabel(cs *iostreams.ColorScheme, pr *api.PullRequest) string {
 		return cs.Magenta("merged")
 	case strings.EqualFold(pr.State, "closed"):
 		return cs.Red("closed")
-	case pr.IsDraft:
+	case pr.Draft:
 		return cs.Gray("draft")
 	default:
 		return cs.Green("open")
@@ -137,7 +142,7 @@ func stateColor(cs *iostreams.ColorScheme, pr *api.PullRequest) func(string) str
 		return cs.Magenta
 	case strings.EqualFold(pr.State, "closed"):
 		return cs.Red
-	case pr.IsDraft:
+	case pr.Draft:
 		return cs.Gray
 	default:
 		return cs.Green
@@ -150,7 +155,7 @@ func plainState(pr *api.PullRequest) string {
 		return "merged"
 	case strings.EqualFold(pr.State, "closed"):
 		return "closed"
-	case pr.IsDraft:
+	case pr.Draft:
 		return "draft"
 	default:
 		return "open"

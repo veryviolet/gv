@@ -41,6 +41,11 @@ pull requests out of issue listings unless --include-prs is given.`,
 	cmd.AddCommand(NewCmdEdit(f))
 	cmd.AddCommand(NewCmdClose(f))
 	cmd.AddCommand(NewCmdReopen(f))
+	cmd.AddCommand(NewCmdDelete(f))
+	cmd.AddCommand(NewCmdDevelop(f))
+	cmd.AddCommand(NewCmdSub(f))
+	cmd.AddCommand(NewCmdTypes(f))
+	cmd.AddCommand(newAttach(f))
 
 	return cmd
 }

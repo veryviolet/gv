@@ -6,11 +6,13 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
 	"gitverse.ru/veryviolet/gv/internal/api"
+	gvauth "gitverse.ru/veryviolet/gv/internal/auth"
 	"gitverse.ru/veryviolet/gv/internal/build"
 	"gitverse.ru/veryviolet/gv/internal/cmdutil"
 	"gitverse.ru/veryviolet/gv/internal/config"
@@ -22,10 +24,13 @@ const tokenSettingsPath = "/settings/tokens"
 type loginOptions struct {
 	factory *cmdutil.Factory
 
-	hostname    string
-	withToken   bool
-	gitProtocol string
-	skipVerify  bool
+	hostname     string
+	withToken    bool
+	gitProtocol  string
+	skipVerify   bool
+	clientID     string
+	clientSecret string
+	scopes       string
 }
 
 // NewCmdLogin returns `gv auth login`.
@@ -35,15 +40,23 @@ func NewCmdLogin(f *cmdutil.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "login",
 		Short: "Authenticate with a GitVerse host",
-		Long: `Store a GitVerse personal access token.
+		Long: `Log in through the browser, or store a personal access token.
 
-GitVerse has no OAuth device flow, so the token is created in the web interface
-and pasted here. Create one at https://gitverse.ru/settings/tokens and grant it
-the scopes the commands you intend to use require.`,
-		Example: `  # paste the token interactively
-  $ gv auth login
+The browser flow is Authorization Code with PKCE. GitVerse signs the user in
+with GigaID on that page; device flow is not offered. The OAuth application
+must be a public client and must register this redirect exactly:
 
-  # read the token from a file, for scripts and CI
+  ` + gvauth.CallbackURL + `
+
+Pass its client id with --client-id, or set GV_OAUTH_CLIENT_ID. The id is
+remembered after the first successful login.
+
+--with-token reads a personal access token from standard input. That is the
+path for CI. Create one at https://gitverse.ru/settings/tokens.`,
+		Example: `  # open the browser and sign in with GigaID
+  $ gv auth login --client-id 00000000-0000-0000-0000-000000000000
+
+  # read a personal access token from a file
   $ gv auth login --with-token < token.txt`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -58,6 +71,9 @@ the scopes the commands you intend to use require.`,
 	cmd.Flags().BoolVar(&opts.withToken, "with-token", false, "Read the token from standard input")
 	cmd.Flags().StringVarP(&opts.gitProtocol, "git-protocol", "p", "", "The protocol to use for git operations: {https|ssh}")
 	cmd.Flags().BoolVar(&opts.skipVerify, "skip-verify", false, "Store the token without checking it against the API")
+	cmd.Flags().StringVar(&opts.clientID, "client-id", "", "OAuth client id of a public GitVerse application")
+	cmd.Flags().StringVar(&opts.clientSecret, "client-secret", "", "OAuth client secret, only for a confidential application")
+	cmd.Flags().StringVar(&opts.scopes, "scopes", gvauth.DefaultScopes, "Scopes to request, separated by spaces")
 
 	return cmd
 }
@@ -81,9 +97,22 @@ func loginRun(ctx context.Context, opts *loginOptions) error {
 		return fmt.Errorf("the %s environment variable is set; unset it to log in with a stored token", source)
 	}
 
-	token, err := readToken(opts, host)
-	if err != nil {
-		return err
+	var (
+		token   string
+		refresh string
+		expiry  string
+		client  string
+	)
+	if opts.withToken || !ios.CanPrompt() {
+		token, err = readToken(opts, host)
+		if err != nil {
+			return err
+		}
+	} else {
+		token, refresh, expiry, client, err = browserLogin(ctx, opts, cfg, host)
+		if err != nil {
+			return err
+		}
 	}
 	if token == "" {
 		return cmdutil.FlagErrorf("no token provided")
@@ -98,7 +127,11 @@ func loginRun(ctx context.Context, opts *loginOptions) error {
 		login = user.DisplayName()
 	}
 
-	cfg.SetToken(host, login, token)
+	if refresh != "" {
+		cfg.SetOAuthSession(host, login, token, refresh, expiry, client)
+	} else {
+		cfg.SetToken(host, login, token)
+	}
 	if opts.gitProtocol != "" {
 		cfg.SetGitProtocol(host, opts.gitProtocol)
 	}
@@ -113,6 +146,69 @@ func loginRun(ctx context.Context, opts *loginOptions) error {
 	}
 	fmt.Fprintf(ios.ErrOut, "  Configure git to use it with %s\n", cs.Bold("gv auth setup-git"))
 	return nil
+}
+
+// browserLogin opens GitVerse in the browser and waits for the redirect.
+func browserLogin(ctx context.Context, opts *loginOptions, cfg *config.Config, host string) (access, refresh, expiry, clientID string, err error) {
+	ios := opts.factory.IOStreams
+	cs := ios.ColorScheme()
+
+	clientID = opts.clientID
+	if clientID == "" {
+		clientID = os.Getenv("GV_OAUTH_CLIENT_ID")
+	}
+	if clientID == "" {
+		_, _, _, stored, ok := cfg.OAuthSession(host)
+		if ok {
+			clientID = stored
+		}
+	}
+	if clientID == "" {
+		return "", "", "", "", fmt.Errorf("no OAuth client id. Register a public application with redirect %s and pass --client-id, or set GV_OAUTH_CLIENT_ID", gvauth.CallbackURL)
+	}
+
+	pkce, err := gvauth.NewPKCE()
+	if err != nil {
+		return "", "", "", "", err
+	}
+	state, err := gvauth.RandomState()
+	if err != nil {
+		return "", "", "", "", err
+	}
+	authURL := gvauth.AuthorizeURL(host, clientID, gvauth.CallbackURL, opts.scopes, state, pkce.Challenge)
+
+	waitCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+	codeCh := make(chan result, 1)
+	go func() {
+		code, err := gvauth.WaitCallback(waitCtx, state)
+		codeCh <- result{code, err}
+	}()
+
+	fmt.Fprintf(ios.ErrOut, "%s Sign in with GigaID in the browser.\n", cs.Bold("!"))
+	fmt.Fprintf(ios.ErrOut, "  %s\n", authURL)
+	if err := opts.factory.Browser.Browse(authURL); err != nil {
+		fmt.Fprintf(ios.ErrOut, "Could not open a browser (%v). Open the URL above.\n", err)
+	}
+
+	select {
+	case <-waitCtx.Done():
+		return "", "", "", "", fmt.Errorf("timed out waiting for the browser login")
+	case got := <-codeCh:
+		if got.err != nil {
+			return "", "", "", "", got.err
+		}
+		tok, err := gvauth.ExchangeCode(ctx, host, clientID, opts.clientSecret, gvauth.CallbackURL, got.code, pkce.Verifier)
+		if err != nil {
+			return "", "", "", "", err
+		}
+		return tok.AccessToken, tok.RefreshToken, tok.Expiry(time.Now()).UTC().Format(time.RFC3339), clientID, nil
+	}
+}
+
+type result struct {
+	code string
+	err  error
 }
 
 // readToken obtains the token from stdin or an interactive prompt.

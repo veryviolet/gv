@@ -70,7 +70,7 @@ func setState(ctx context.Context, f *cmdutil.Factory, arg, state, comment strin
 
 	if comment != "" {
 		if _, err := api.CreateIssueComment(ctx, client, repo, int(issue.Number), api.CreateIssueCommentRequest{
-			Body: api.Ptr(comment),
+			Body: comment,
 		}); err != nil {
 			return err
 		}

@@ -5,7 +5,7 @@
 // hand, because gv wraps a deliberately small slice of the 130 operations and
 // hand-written signatures read better than generated ones.
 //
-//	go run ./internal/gen -spec spec/openapi-1.8.json -out internal/api/types_gen.go
+//	go run ./internal/gen -spec spec/openapi-1.13.json -out internal/api/types_gen.go
 package main
 
 import (
@@ -39,7 +39,7 @@ type spec struct {
 }
 
 func main() {
-	specPath := flag.String("spec", "spec/openapi-1.8.json", "path to the OpenAPI 2.0 description")
+	specPath := flag.String("spec", "spec/openapi-1.13.json", "path to the OpenAPI 2.0 description")
 	outPath := flag.String("out", "internal/api/types_gen.go", "path of the generated file")
 	pkgName := flag.String("pkg", "api", "package name for the generated file")
 	flag.Parse()

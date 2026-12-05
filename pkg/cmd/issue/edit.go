@@ -18,6 +18,7 @@ func NewCmdEdit(f *cmdutil.Factory) *cobra.Command {
 		labels    []string
 		assignees []string
 		dueDate   string
+		milestone string
 	)
 
 	cmd := &cobra.Command{
@@ -34,8 +35,8 @@ existing sets rather than adding to them, because the API takes whole lists.`,
 			if body != "" && bodyFile != "" {
 				return cmdutil.FlagErrorf("specify only one of --body or --body-file")
 			}
-			if title == "" && body == "" && bodyFile == "" && len(labels) == 0 && len(assignees) == 0 && dueDate == "" {
-				return cmdutil.FlagErrorf("nothing to edit: pass --title, --body, --body-file, --label, --assignee or --due-date")
+			if title == "" && body == "" && bodyFile == "" && len(labels) == 0 && len(assignees) == 0 && dueDate == "" && milestone == "" {
+				return cmdutil.FlagErrorf("nothing to edit: pass --title, --body, --body-file, --label, --assignee, --due-date or --milestone")
 			}
 
 			issue, repo, err := resolveIssue(cmd.Context(), f, args[0])
@@ -67,6 +68,13 @@ existing sets rather than adding to them, because the API takes whole lists.`,
 			if dueDate != "" {
 				in.DueDate = api.Ptr(dueDate)
 			}
+			if milestone != "" {
+				m, err := api.MilestoneByName(cmd.Context(), client, repo, milestone)
+				if err != nil {
+					return err
+				}
+				in.MilestoneID = api.Ptr(m.ID)
+			}
 
 			updated, err := api.UpdateIssue(cmd.Context(), client, repo, int(issue.Number), in)
 			if err != nil {
@@ -86,6 +94,7 @@ existing sets rather than adding to them, because the API takes whole lists.`,
 	cmd.Flags().StringSliceVarP(&labels, "label", "l", nil, "Replace the labels with these `names`")
 	cmd.Flags().StringSliceVarP(&assignees, "assignee", "a", nil, "Replace the assignees with these `logins`")
 	cmd.Flags().StringVar(&dueDate, "due-date", "", "New due `date` in YYYY-MM-DD format")
+	cmd.Flags().StringVarP(&milestone, "milestone", "m", "", "Milestone `title`")
 
 	return cmd
 }

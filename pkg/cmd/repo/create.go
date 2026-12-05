@@ -77,7 +77,7 @@ func createRun(ctx context.Context, f *cmdutil.Factory, opts *createOptions) err
 	var created *api.Repository
 	if owner == "" {
 		created, err = api.CreateRepository(ctx, client, api.CreateRepoRequest{
-			Name:        api.Ptr(name),
+			Name:        name,
 			Description: optionalString(opts.description),
 			Private:     api.Ptr(private),
 			AutoInit:    api.Ptr(opts.addReadme),
@@ -90,7 +90,7 @@ func createRun(ctx context.Context, f *cmdutil.Factory, opts *createOptions) err
 		me, userErr := api.CurrentUser(ctx, client)
 		if userErr == nil && strings.EqualFold(me.Login, owner) {
 			created, err = api.CreateRepository(ctx, client, api.CreateRepoRequest{
-				Name:        api.Ptr(name),
+				Name:        name,
 				Description: optionalString(opts.description),
 				Private:     api.Ptr(private),
 				AutoInit:    api.Ptr(opts.addReadme),
@@ -99,7 +99,7 @@ func createRun(ctx context.Context, f *cmdutil.Factory, opts *createOptions) err
 			})
 		} else {
 			created, err = api.CreateOrgRepository(ctx, client, owner, api.CreateOrgRepoOptionRequest{
-				Name:        api.Ptr(name),
+				Name:        name,
 				Description: optionalString(opts.description),
 				Private:     api.Ptr(private),
 				AutoInit:    api.Ptr(opts.addReadme),

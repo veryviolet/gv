@@ -7,12 +7,21 @@ import (
 	"gitverse.ru/veryviolet/gv/internal/cmdutil"
 	apiCmd "gitverse.ru/veryviolet/gv/pkg/cmd/api"
 	authCmd "gitverse.ru/veryviolet/gv/pkg/cmd/auth"
+	groupCmd "gitverse.ru/veryviolet/gv/pkg/cmd/group"
 	issueCmd "gitverse.ru/veryviolet/gv/pkg/cmd/issue"
+	labelCmd "gitverse.ru/veryviolet/gv/pkg/cmd/label"
+	milestoneCmd "gitverse.ru/veryviolet/gv/pkg/cmd/milestone"
+	orgCmd "gitverse.ru/veryviolet/gv/pkg/cmd/org"
 	pkgCmd "gitverse.ru/veryviolet/gv/pkg/cmd/pkg"
 	prCmd "gitverse.ru/veryviolet/gv/pkg/cmd/pr"
+	projectCmd "gitverse.ru/veryviolet/gv/pkg/cmd/project"
 	releaseCmd "gitverse.ru/veryviolet/gv/pkg/cmd/release"
 	repoCmd "gitverse.ru/veryviolet/gv/pkg/cmd/repo"
+	runCmd "gitverse.ru/veryviolet/gv/pkg/cmd/run"
+	secretCmd "gitverse.ru/veryviolet/gv/pkg/cmd/secret"
+	variableCmd "gitverse.ru/veryviolet/gv/pkg/cmd/variable"
 	versionCmd "gitverse.ru/veryviolet/gv/pkg/cmd/version"
+	workflowCmd "gitverse.ru/veryviolet/gv/pkg/cmd/workflow"
 )
 
 // NewCmdRoot builds the root command with every subcommand attached.
@@ -64,6 +73,15 @@ func NewCmdRoot(f *cmdutil.Factory) *cobra.Command {
 	cmd.AddCommand(issueCmd.NewCmdIssue(f))
 	cmd.AddCommand(releaseCmd.NewCmdRelease(f))
 	cmd.AddCommand(pkgCmd.NewCmdPackage(f))
+	cmd.AddCommand(labelCmd.NewCmdLabel(f))
+	cmd.AddCommand(milestoneCmd.NewCmdMilestone(f))
+	cmd.AddCommand(projectCmd.NewCmdProject(f))
+	cmd.AddCommand(orgCmd.NewCmdOrg(f))
+	cmd.AddCommand(groupCmd.NewCmdGroup(f))
+	cmd.AddCommand(runCmd.NewCmdRun(f))
+	cmd.AddCommand(workflowCmd.NewCmdWorkflow(f))
+	cmd.AddCommand(secretCmd.NewCmdSecret(f))
+	cmd.AddCommand(variableCmd.NewCmdVariable(f))
 	cmd.AddCommand(apiCmd.NewCmdAPI(f))
 
 	return cmd

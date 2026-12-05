@@ -79,7 +79,7 @@ func setState(ctx context.Context, f *cmdutil.Factory, args []string, state, com
 	// posting beforehand keeps the timeline in a sensible order.
 	if comment != "" {
 		if _, err := api.CreateIssueComment(ctx, client, repo, int(pr.Number), api.CreateIssueCommentRequest{
-			Body: api.Ptr(comment),
+			Body: comment,
 		}); err != nil {
 			return err
 		}

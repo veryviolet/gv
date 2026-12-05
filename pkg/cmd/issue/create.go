@@ -18,6 +18,8 @@ func NewCmdCreate(f *cmdutil.Factory) *cobra.Command {
 		labels    []string
 		assignees []string
 		dueDate   string
+		milestone string
+		issueType string
 		web       bool
 	)
 
@@ -59,7 +61,7 @@ long description from standard input.`,
 				return err
 			}
 
-			in := api.CreateIssueRequest{Title: api.Ptr(title)}
+			in := api.CreateIssueRequest{Title: title}
 			if text != "" {
 				in.Body = api.Ptr(text)
 			}
@@ -71,6 +73,16 @@ long description from standard input.`,
 			}
 			if dueDate != "" {
 				in.DueDate = api.Ptr(dueDate)
+			}
+			if issueType != "" {
+				in.Type = api.Ptr(issueType)
+			}
+			if milestone != "" {
+				m, err := api.MilestoneByName(cmd.Context(), client, repo, milestone)
+				if err != nil {
+					return err
+				}
+				in.Milestone = api.Ptr(m.ID)
 			}
 
 			issue, err := api.CreateIssue(cmd.Context(), client, repo, in)
@@ -92,6 +104,8 @@ long description from standard input.`,
 	cmd.Flags().StringSliceVarP(&labels, "label", "l", nil, "Add `labels` to the issue")
 	cmd.Flags().StringSliceVarP(&assignees, "assignee", "a", nil, "Assign `people` to the issue")
 	cmd.Flags().StringVar(&dueDate, "due-date", "", "Due `date` in YYYY-MM-DD format")
+	cmd.Flags().StringVarP(&milestone, "milestone", "m", "", "Milestone `title`")
+	cmd.Flags().StringVar(&issueType, "type", "", "Issue type code from `gv issue types`")
 	cmd.Flags().BoolVarP(&web, "web", "w", false, "Open the new-issue form in a browser instead")
 
 	return cmd

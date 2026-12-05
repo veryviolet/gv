@@ -1,0 +1,204 @@
+// Package auth implements GitVerse's browser login.
+//
+// GitVerse signs users in with GigaID and does not offer an OAuth device
+// flow. The flow it does offer a desktop program is Authorization Code with
+// PKCE: open the browser, catch the redirect on 127.0.0.1, exchange the code.
+// The page the browser opens is GitVerse's own sign-in, which is GigaID.
+package auth
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+// CallbackURL is the redirect the OAuth application must register, exactly.
+// GitVerse rejects wildcards, so the port is fixed.
+const CallbackURL = "http://127.0.0.1:53682/callback"
+
+// DefaultScopes is the set a full CLI needs. write includes the matching read.
+const DefaultScopes = "write:user write:repository write:organization write:package"
+
+// Token is what the token endpoint returns.
+type Token struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+	TokenType    string `json:"token_type"`
+	ExpiresIn    int    `json:"expires_in"`
+	Scope        string `json:"scope"`
+	Error        string `json:"error"`
+	ErrorDesc    string `json:"error_description"`
+}
+
+// Expiry returns when the access token should be considered stale.
+func (t Token) Expiry(now time.Time) time.Time {
+	seconds := t.ExpiresIn
+	if seconds <= 0 {
+		seconds = 3600
+	}
+	return now.Add(time.Duration(seconds) * time.Second)
+}
+
+// PKCE is a code verifier and its S256 challenge.
+type PKCE struct {
+	Verifier  string
+	Challenge string
+}
+
+// NewPKCE builds a verifier of 32 random bytes, as RFC 7636 allows.
+func NewPKCE() (PKCE, error) {
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return PKCE{}, err
+	}
+	verifier := base64.RawURLEncoding.EncodeToString(buf)
+	sum := sha256.Sum256([]byte(verifier))
+	return PKCE{Verifier: verifier, Challenge: base64.RawURLEncoding.EncodeToString(sum[:])}, nil
+}
+
+// RandomState is the CSRF value sent as the OAuth state parameter.
+func RandomState() (string, error) {
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+// AuthorizeURL is the GitVerse page that signs the user in with GigaID.
+func AuthorizeURL(host, clientID, redirect, scope, state, challenge string) string {
+	q := url.Values{}
+	q.Set("client_id", clientID)
+	q.Set("redirect_uri", redirect)
+	q.Set("response_type", "code")
+	q.Set("scope", scope)
+	q.Set("state", state)
+	q.Set("code_challenge", challenge)
+	q.Set("code_challenge_method", "S256")
+	return "https://" + host + "/signin/oauth/authorize?" + q.Encode()
+}
+
+// ExchangeCode trades an authorization code for tokens. Public clients omit
+// the secret; GitVerse requires PKCE instead.
+func ExchangeCode(ctx context.Context, host, clientID, clientSecret, redirect, code, verifier string) (Token, error) {
+	form := url.Values{}
+	form.Set("grant_type", "authorization_code")
+	form.Set("code", code)
+	form.Set("redirect_uri", redirect)
+	form.Set("client_id", clientID)
+	form.Set("code_verifier", verifier)
+	if clientSecret != "" {
+		form.Set("client_secret", clientSecret)
+	}
+	return postToken(ctx, host, form)
+}
+
+// Refresh exchanges a refresh token. GitVerse rotates it: the returned
+// refresh token replaces the one that was sent.
+func Refresh(ctx context.Context, host, clientID, clientSecret, refresh string) (Token, error) {
+	form := url.Values{}
+	form.Set("grant_type", "refresh_token")
+	form.Set("refresh_token", refresh)
+	form.Set("client_id", clientID)
+	if clientSecret != "" {
+		form.Set("client_secret", clientSecret)
+	}
+	return postToken(ctx, host, form)
+}
+
+func postToken(ctx context.Context, host string, form url.Values) (Token, error) {
+	endpoint := "https://" + host + "/login/oauth/access_token"
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
+	if err != nil {
+		return Token{}, err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Accept", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return Token{}, err
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return Token{}, err
+	}
+	var tok Token
+	if err := json.Unmarshal(body, &tok); err != nil {
+		return Token{}, fmt.Errorf("reading the token response: %w", err)
+	}
+	if tok.Error != "" {
+		if tok.ErrorDesc != "" {
+			return Token{}, fmt.Errorf("%s: %s", tok.Error, tok.ErrorDesc)
+		}
+		return Token{}, fmt.Errorf("%s", tok.Error)
+	}
+	if resp.StatusCode >= 300 || tok.AccessToken == "" {
+		return Token{}, fmt.Errorf("token endpoint returned %s", strings.TrimSpace(string(body)))
+	}
+	return tok, nil
+}
+
+// WaitCallback listens on CallbackURL until the browser is redirected back
+// or ctx ends. The returned code is checked against wantState.
+func WaitCallback(ctx context.Context, wantState string) (string, error) {
+	ln, err := net.Listen("tcp", "127.0.0.1:53682")
+	if err != nil {
+		return "", fmt.Errorf("cannot listen on %s: %w", CallbackURL, err)
+	}
+	defer ln.Close()
+
+	type result struct {
+		code string
+		err  error
+	}
+	done := make(chan result, 1)
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/callback" {
+			http.NotFound(w, r)
+			return
+		}
+		q := r.URL.Query()
+		if msg := q.Get("error"); msg != "" {
+			desc := q.Get("error_description")
+			if desc != "" {
+				msg = msg + ": " + desc
+			}
+			http.Error(w, msg, http.StatusBadRequest)
+			done <- result{err: fmt.Errorf("%s", msg)}
+			return
+		}
+		if q.Get("state") != wantState {
+			http.Error(w, "state did not match", http.StatusBadRequest)
+			done <- result{err: fmt.Errorf("OAuth state did not match; refusing the callback")}
+			return
+		}
+		code := q.Get("code")
+		if code == "" {
+			http.Error(w, "missing code", http.StatusBadRequest)
+			done <- result{err: fmt.Errorf("the callback did not include a code")}
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>gv</title><p>Вход выполнен. Это окно можно закрыть.</p>`)
+		done <- result{code: code}
+	})}
+	go srv.Serve(ln)
+	defer srv.Close()
+
+	select {
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case r := <-done:
+		return r.code, r.err
+	}
+}

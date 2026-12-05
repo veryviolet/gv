@@ -28,9 +28,12 @@ const (
 
 // HostConfig holds the credentials and preferences for a single host.
 type HostConfig struct {
-	User        string `yaml:"user,omitempty"`
-	OAuthToken  string `yaml:"oauth_token,omitempty"`
-	GitProtocol string `yaml:"git_protocol,omitempty"`
+	User          string `yaml:"user,omitempty"`
+	OAuthToken    string `yaml:"oauth_token,omitempty"`
+	GitProtocol   string `yaml:"git_protocol,omitempty"`
+	RefreshToken  string `yaml:"refresh_token,omitempty"`
+	TokenExpiry   string `yaml:"token_expiry,omitempty"`
+	OAuthClientID string `yaml:"oauth_client_id,omitempty"`
 }
 
 // General holds host-independent preferences.
@@ -124,15 +127,52 @@ func (c *Config) User(host string) string {
 }
 
 // SetToken records a credential for host in memory; call Write to persist it.
+// A personal access token has no refresh token, so any previous OAuth session
+// for the host is cleared.
 func (c *Config) SetToken(host, user, token string) {
 	host = normalizeHost(host)
+	hc := c.host(host)
+	hc.User = user
+	hc.OAuthToken = token
+	hc.RefreshToken = ""
+	hc.TokenExpiry = ""
+}
+
+// SetOAuthSession stores an OAuth access token together with the refresh token
+// that replaces it. expiry is RFC3339. clientID is the public OAuth application
+// the token was issued to; refresh needs it and a public client has no secret.
+func (c *Config) SetOAuthSession(host, user, access, refresh, expiry, clientID string) {
+	host = normalizeHost(host)
+	hc := c.host(host)
+	hc.User = user
+	hc.OAuthToken = access
+	hc.RefreshToken = refresh
+	hc.TokenExpiry = expiry
+	if clientID != "" {
+		hc.OAuthClientID = clientID
+	}
+}
+
+// OAuthSession returns the refresh material for host. ok is false when the
+// stored credential is a personal access token or came from the environment.
+func (c *Config) OAuthSession(host string) (access, refresh, expiry, clientID string, ok bool) {
+	if os.Getenv("GV_TOKEN") != "" || os.Getenv("GITVERSE_TOKEN") != "" {
+		return "", "", "", "", false
+	}
+	hc, found := c.hosts[normalizeHost(host)]
+	if !found || hc.RefreshToken == "" {
+		return "", "", "", "", false
+	}
+	return hc.OAuthToken, hc.RefreshToken, hc.TokenExpiry, hc.OAuthClientID, true
+}
+
+func (c *Config) host(host string) *HostConfig {
 	hc, ok := c.hosts[host]
-	if !ok {
+	if !ok || hc == nil {
 		hc = &HostConfig{}
 		c.hosts[host] = hc
 	}
-	hc.User = user
-	hc.OAuthToken = token
+	return hc
 }
 
 // SetUser records the login for host without touching the token.

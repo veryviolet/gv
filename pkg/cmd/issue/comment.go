@@ -54,7 +54,7 @@ The same endpoint serves issues and pull requests, so this works for either.`,
 				return err
 			}
 			comment, err := api.CreateIssueComment(cmd.Context(), client, repo, number, api.CreateIssueCommentRequest{
-				Body: api.Ptr(text),
+				Body: text,
 			})
 			if err != nil {
 				return err
