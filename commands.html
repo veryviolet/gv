@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
-<title>Справочник команд gv — GitVerse CLI</title>
+<title>gv command reference — GitVerse CLI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Полный справочник команд gv: auth, repo, pr, issue, release, package и api — флаги, примеры и описания для клиента GitVerse.">
+<meta name="description" content="Full English command reference for gv: auth, repo, pr, issue, release, package and api.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://veryviolet.gitverse.site/gv/commands.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Справочник команд gv — GitVerse CLI">
-<meta property="og:description" content="Полный справочник команд gv: auth, repo, pr, issue, release, package и api — флаги, примеры и описания для клиента GitVerse.">
+<meta property="og:title" content="gv command reference — GitVerse CLI">
+<meta property="og:description" content="Full English command reference for gv: auth, repo, pr, issue, release, package and api.">
 <meta property="og:url" content="https://veryviolet.gitverse.site/gv/commands.html">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="gv — GitVerse CLI">
@@ -44,8 +44,9 @@ footer { margin-top:4rem; padding-top:1rem; border-top:1px solid var(--line); co
 </style>
 <body>
 <div class="wrap">
-<header><nav><a href="./">gv</a><a href="commands.html">Команды</a><a href="https://gitverse.ru/veryviolet/gv">Исходники</a><a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>
-<h1>Справочник команд</h1>
+<header><nav><a href="./">gv</a><a href="commands.html">Commands</a><a href="commands.ru.html">Команды</a><a href="https://gitverse.ru/veryviolet/gv">Исходники</a><a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>
+<h1>Command reference</h1>
+<p>The same reference in Russian is <a href="commands.ru.html">Команды</a>. <code>gv &lt;command&gt; --help</code> prints this English text.</p>
 <ul class="toc">
 <li><a href="#gv-api"><code>gv api</code></a></li>
 <li><a href="#gv-auth"><code>gv auth</code></a></li>
@@ -180,14 +181,13 @@ footer { margin-top:4rem; padding-top:1rem; border-top:1px solid var(--line); co
 <p>GitVerse from the command line</p>
 <p>Work with GitVerse repositories, pull requests and issues without leaving the terminal.</p>
 <pre><code>gv &lt;command&gt; &lt;subcommand&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
-<tr><td><code>--help</code></td><td>Show help for command</td></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--hostname &lt;string&gt;</code></td><td>GitVerse hostname to operate against</td></tr>
 <tr><td><code>-v, --version</code></td><td>Show gv version</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo view veryviolet/gv
   $ gv pr list
   $ gv issue create --title &#34;Bug&#34; --body &#34;...&#34;
@@ -206,9 +206,9 @@ sent as a query string for GET and HEAD, and as a JSON body otherwise.</p>
 <p>With --paginate, every page of a collection is fetched and the arrays are
 merged into a single JSON array.</p>
 <pre><code>gv api &lt;endpoint&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-F, --field &lt;key=value&gt;</code></td><td>Add a typed parameter in key=value format</td></tr>
 <tr><td><code>-H, --header &lt;key:value&gt;</code></td><td>Add an HTTP request header in key:value format</td></tr>
 <tr><td><code>-i, --include</code></td><td>Include the HTTP status line and response headers</td></tr>
@@ -221,7 +221,7 @@ merged into a single JSON array.</p>
 <tr><td><code>--silent</code></td><td>Do not print the response body</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON response with a Go template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code># the authenticated user
   $ gv api /user
 
@@ -258,14 +258,14 @@ using the token gv already holds.</p>
 `&lt;host&gt;/&lt;owner&gt;/&lt;image&gt;`. The token is passed to the engine on standard
 input and never appears in the process list or the shell history.</p>
 <pre><code>gv auth docker-login [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--engine &lt;string&gt;</code></td><td>Container engine to use: {docker|podman|nerdctl}</td></tr>
 <tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>The GitVerse host whose registry to log in to</td></tr>
 <tr><td><code>--verify</code></td><td>Check the token against the registry before logging in</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv auth docker-login
   $ gv auth docker-login --engine podman</code></pre>
 </div>
@@ -280,12 +280,15 @@ public client id. The application redirect is exactly:</p>
 <p>http://127.0.0.1:53682/callback</p>
 <p>A public client has no secret. --client-id and GV_OAUTH_CLIENT_ID override
 the built-in id. --client-secret is only for a confidential application.</p>
+<p>The access token lasts one hour. gv refreshes it with the refresh token,
+which lasts 30 days and is rotated on every refresh. Log in again only after
+30 days without any gv command.</p>
 <p>--with-token reads a personal access token from standard input. That is the
 path for CI. Create one at https://gitverse.ru/settings/tokens.</p>
 <pre><code>gv auth login [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--client-id &lt;string&gt;</code></td><td>OAuth client id of a public GitVerse application</td></tr>
 <tr><td><code>--client-secret &lt;string&gt;</code></td><td>OAuth client secret, only for a confidential application</td></tr>
 <tr><td><code>-p, --git-protocol &lt;string&gt;</code></td><td>The protocol to use for git operations: {https|ssh}</td></tr>
@@ -294,7 +297,7 @@ path for CI. Create one at https://gitverse.ru/settings/tokens.</p>
 <tr><td><code>--skip-verify</code></td><td>Store the token without checking it against the API</td></tr>
 <tr><td><code>--with-token</code></td><td>Read the token from standard input</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code># open the browser and sign in with GigaID
   $ gv auth login
 
@@ -309,9 +312,9 @@ path for CI. Create one at https://gitverse.ru/settings/tokens.</p>
 <p>Tokens supplied through GV_TOKEN or GITVERSE_TOKEN are not stored by gv and
 cannot be removed this way; unset the variable instead.</p>
 <pre><code>gv auth logout [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>The host to log out of</td></tr>
 </table>
 </div>
@@ -323,9 +326,9 @@ cannot be removed this way; unset the variable instead.</p>
 <p>Afterwards `git clone`, `git fetch` and `git push` over
 HTTPS use the token gv holds, so no separate git credential setup is needed.</p>
 <pre><code>gv auth setup-git [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>The host to configure</td></tr>
 </table>
 </div>
@@ -336,9 +339,9 @@ HTTPS use the token gv holds, so no separate git credential setup is needed.</p>
 <p>Report which hosts gv has credentials for, where each credential came
 from, and whether it is still accepted by the API.</p>
 <pre><code>gv auth status [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Check a single host</td></tr>
 <tr><td><code>-t, --show-token</code></td><td>Display the token in the output</td></tr>
 <tr><td><code>--skip-verify</code></td><td>Do not contact the API</td></tr>
@@ -351,9 +354,9 @@ from, and whether it is still accepted by the API.</p>
 <p>Print the authentication token gv resolves for a host.</p>
 <p>Useful for feeding other tools, e.g. `curl -H &#34;Authorization: Bearer $(gv auth token)&#34;`.</p>
 <pre><code>gv auth token [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>The host to look up</td></tr>
 </table>
 </div>
@@ -371,15 +374,15 @@ groups. The first argument of every command is the organization login.</p>
 <h2><code>gv group create</code></h2>
 <p>Create a repository group</p>
 <pre><code>gv group create &lt;org&gt; &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>Description</td></tr>
 <tr><td><code>--display-name &lt;string&gt;</code></td><td>Name shown in the interface</td></tr>
 <tr><td><code>--parent &lt;int&gt;</code></td><td>Parent group id</td></tr>
 <tr><td><code>--private</code></td><td>Make the group private</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv group create acme platform --display-name &#34;Platform&#34;
   $ gv group create acme api --parent 12 --private</code></pre>
 </div>
@@ -388,9 +391,9 @@ groups. The first argument of every command is the organization login.</p>
 <h2><code>gv group delete</code></h2>
 <p>Delete a repository group</p>
 <pre><code>gv group delete &lt;org&gt; &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Do not ask for confirmation</td></tr>
 </table>
 </div>
@@ -399,9 +402,9 @@ groups. The first argument of every command is the organization login.</p>
 <h2><code>gv group edit</code></h2>
 <p>Edit a repository group</p>
 <pre><code>gv group edit &lt;org&gt; &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>New description</td></tr>
 <tr><td><code>--display-name &lt;string&gt;</code></td><td>New display name</td></tr>
 <tr><td><code>--name &lt;string&gt;</code></td><td>New address name</td></tr>
@@ -420,14 +423,14 @@ groups. The first argument of every command is the organization login.</p>
 <h2><code>gv group grant add</code></h2>
 <p>Grant a user or a team access to a group</p>
 <pre><code>gv group grant add &lt;org&gt; &lt;group-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--access &lt;string&gt;</code></td><td>Access mode: {read|write|admin}</td></tr>
 <tr><td><code>--subject-id &lt;int&gt;</code></td><td>Numeric id of the user or team</td></tr>
 <tr><td><code>--subject-type &lt;string&gt;</code></td><td>user or team</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv group grant add acme 12 --subject-type user --subject-id 34 --access write</code></pre>
 </div>
 
@@ -463,9 +466,9 @@ addressed to you. cancel withdraws one the group has sent.</p>
 <h2><code>gv group invitation cancel</code></h2>
 <p>Cancel an invitation a group has sent</p>
 <pre><code>gv group invitation cancel &lt;org&gt; &lt;group-id&gt; &lt;invitation-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Do not ask for confirmation</td></tr>
 </table>
 </div>
@@ -474,9 +477,9 @@ addressed to you. cancel withdraws one the group has sent.</p>
 <h2><code>gv group invitation decline</code></h2>
 <p>Decline a repository group invitation</p>
 <pre><code>gv group invitation decline &lt;org&gt; &lt;invitation-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Do not ask for confirmation</td></tr>
 </table>
 </div>
@@ -485,9 +488,9 @@ addressed to you. cancel withdraws one the group has sent.</p>
 <h2><code>gv group invitation list</code></h2>
 <p>List repository group invitations</p>
 <pre><code>gv group invitation list &lt;org&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--group &lt;int&gt;</code></td><td>List invitations sent by this group id</td></tr>
 </table>
 </div>
@@ -496,9 +499,9 @@ addressed to you. cancel withdraws one the group has sent.</p>
 <h2><code>gv group tree</code></h2>
 <p>List one level of repository groups</p>
 <pre><code>gv group tree &lt;org&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--parent &lt;int&gt;</code></td><td>List the children of this group id</td></tr>
 </table>
 </div>
@@ -507,9 +510,9 @@ addressed to you. cancel withdraws one the group has sent.</p>
 <h2><code>gv group view</code></h2>
 <p>Show a repository group</p>
 <pre><code>gv group view &lt;org&gt; [&lt;id&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--path &lt;string&gt;</code></td><td>Group path, for example platform/api</td></tr>
 </table>
 </div>
@@ -521,9 +524,9 @@ addressed to you. cancel withdraws one the group has sent.</p>
 <p>GitVerse returns issues and pull requests from the same endpoint; gv filters
 pull requests out of issue listings unless --include-prs is given.</p>
 <pre><code>gv issue &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -532,12 +535,12 @@ pull requests out of issue listings unless --include-prs is given.</p>
 <h2><code>gv issue attach</code></h2>
 <p>Attach files to an issue</p>
 <pre><code>gv issue attach &lt;number&gt; [&lt;file&gt;...] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--delete &lt;int&gt;</code></td><td>Delete the attachment with this id</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue attach 12 screenshot.png
   $ gv issue attach 12 --delete 34</code></pre>
 </div>
@@ -546,12 +549,12 @@ pull requests out of issue listings unless --include-prs is given.</p>
 <h2><code>gv issue close</code></h2>
 <p>Close an issue</p>
 <pre><code>gv issue close &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Leave a closing comment</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue close 12 --comment &#34;Fixed in 1.4.1&#34;</code></pre>
 </div>
 
@@ -561,13 +564,13 @@ pull requests out of issue listings unless --include-prs is given.</p>
 <p>Add a comment.</p>
 <p>The same endpoint serves issues and pull requests, so this works for either.</p>
 <pre><code>gv issue comment &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Text of the comment</td></tr>
 <tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Read the comment from file (use &#34;-&#34; for stdin)</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue comment 12 --body &#34;Reproduced on 1.4.0&#34;
   $ git log -1 | gv issue comment 12 --body-file -</code></pre>
 </div>
@@ -579,9 +582,9 @@ pull requests out of issue listings unless --include-prs is given.</p>
 <p>A title is required; gv does not open an editor. Use --body-file - to read a
 long description from standard input.</p>
 <pre><code>gv issue create [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-a, --assignee &lt;people&gt;</code></td><td>Assign people to the issue</td></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Body of the issue</td></tr>
 <tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Read the body from file (use &#34;-&#34; for stdin)</td></tr>
@@ -592,7 +595,7 @@ long description from standard input.</p>
 <tr><td><code>--type &lt;gv issue types&gt;</code></td><td>Issue type code from gv issue types</td></tr>
 <tr><td><code>-w, --web</code></td><td>Open the new-issue form in a browser instead</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue create --title &#34;Crash on startup&#34; --body &#34;Steps: ...&#34;
   $ gv issue create -t &#34;Docs&#34; -F notes.md --label docs --assignee veryviolet</code></pre>
 </div>
@@ -603,12 +606,12 @@ long description from standard input.</p>
 <p>Delete an issue. This cannot be undone.</p>
 <p>Interactively you are asked to retype the issue number. In scripts, pass --yes.</p>
 <pre><code>gv issue delete &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Skip the confirmation prompt</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue delete 12 --yes</code></pre>
 </div>
 
@@ -616,16 +619,16 @@ long description from standard input.</p>
 <h2><code>gv issue develop</code></h2>
 <p>Manage branches and pull requests linked to an issue</p>
 <pre><code>gv issue develop &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --branch &lt;string&gt;</code></td><td>Attach this branch</td></tr>
 <tr><td><code>-l, --list</code></td><td>List linked branches and pull requests</td></tr>
 <tr><td><code>--pull &lt;int&gt;</code></td><td>Attach this pull request number</td></tr>
 <tr><td><code>--remove-branch &lt;string&gt;</code></td><td>Detach this branch</td></tr>
 <tr><td><code>--remove-pull &lt;int&gt;</code></td><td>Detach this pull request number</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue develop 12 --list
   $ gv issue develop 12 --branch feature
   $ gv issue develop 12 --pull 4
@@ -639,9 +642,9 @@ long description from standard input.</p>
 <p>Only the flags you pass are sent. Note that --label and --assignee replace the
 existing sets rather than adding to them, because the API takes whole lists.</p>
 <pre><code>gv issue edit &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-a, --assignee &lt;logins&gt;</code></td><td>Replace the assignees with these logins</td></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>New body</td></tr>
 <tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Read the new body from file (use &#34;-&#34; for stdin)</td></tr>
@@ -650,7 +653,7 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 <tr><td><code>-m, --milestone &lt;title&gt;</code></td><td>Milestone title</td></tr>
 <tr><td><code>-t, --title &lt;string&gt;</code></td><td>New title</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue edit 12 --title &#34;Clearer title&#34;
   $ gv issue edit 12 --label bug --label regression</code></pre>
 </div>
@@ -659,9 +662,9 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 <h2><code>gv issue list</code></h2>
 <p>List issues</p>
 <pre><code>gv issue list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-a, --assignee &lt;login&gt;</code></td><td>Filter by assignee login</td></tr>
 <tr><td><code>--author &lt;login&gt;</code></td><td>Filter by author login</td></tr>
 <tr><td><code>--include-prs</code></td><td>Include pull requests in the listing</td></tr>
@@ -676,7 +679,7 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>-w, --web</code></td><td>List issues in a browser</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue list
   $ gv issue list --state all --label bug --limit 100
   $ gv issue list --assignee veryviolet --json --jq &#39;.[].title&#39;</code></pre>
@@ -686,12 +689,12 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 <h2><code>gv issue reopen</code></h2>
 <p>Reopen a closed issue</p>
 <pre><code>gv issue reopen &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Leave a comment when reopening</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue reopen 12</code></pre>
 </div>
 
@@ -729,16 +732,16 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 <h2><code>gv issue view</code></h2>
 <p>Show an issue</p>
 <pre><code>gv issue view &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --comments</code></td><td>Show the comment thread</td></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the issue as JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>-w, --web</code></td><td>Open the issue in a browser</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv issue view 12
   $ gv issue view 12 --comments</code></pre>
 </div>
@@ -750,9 +753,9 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 <p>The GitVerse API has no endpoint for deleting a label, so there is no
 &#34;label delete&#34; command.</p>
 <pre><code>gv label &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -765,15 +768,15 @@ existing sets rather than adding to them, because the API takes whole lists.</p>
 fixed palette so the command matches gh, which does not require a color.
 --force updates the color and description when the label already exists.</p>
 <pre><code>gv label create &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --color &lt;string&gt;</code></td><td>Color of the label, as hex</td></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>Description of the label</td></tr>
 <tr><td><code>--exclusive</code></td><td>Exclusive label; the name must be scope/value</td></tr>
 <tr><td><code>-f, --force</code></td><td>Update the label if it already exists</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv label create bug --description &#34;Something isn&#39;t working&#34; --color E99695
   $ gv label create bug --force --color B60205</code></pre>
 </div>
@@ -782,15 +785,15 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv label edit</code></h2>
 <p>Edit a label</p>
 <pre><code>gv label edit &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --color &lt;string&gt;</code></td><td>New color, as hex</td></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>New description</td></tr>
 <tr><td><code>--exclusive</code></td><td>Whether the label is exclusive (scope/value)</td></tr>
 <tr><td><code>-n, --name &lt;string&gt;</code></td><td>New name</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv label edit bug --color B60205
   $ gv label edit bug --name defect</code></pre>
 </div>
@@ -799,9 +802,9 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv label list</code></h2>
 <p>List labels in a repository</p>
 <pre><code>gv label list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--archived</code></td><td>Include archived labels</td></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
@@ -814,9 +817,9 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv milestone</code></h2>
 <p>Work with milestones</p>
 <pre><code>gv milestone &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -831,13 +834,13 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv milestone create</code></h2>
 <p>Create a milestone</p>
 <pre><code>gv milestone create &lt;title&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>Description</td></tr>
 <tr><td><code>--due &lt;string&gt;</code></td><td>Due date, as understood by the API</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv milestone create &#34;v0.4&#34; --description &#34;Next release&#34; --due 2026-12-31</code></pre>
 </div>
 
@@ -845,9 +848,9 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv milestone delete</code></h2>
 <p>Delete a milestone</p>
 <pre><code>gv milestone delete &lt;title&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Skip the confirmation requirement in scripts</td></tr>
 </table>
 </div>
@@ -856,9 +859,9 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv milestone edit</code></h2>
 <p>Edit a milestone</p>
 <pre><code>gv milestone edit &lt;title&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>New description</td></tr>
 <tr><td><code>--due &lt;string&gt;</code></td><td>New due date</td></tr>
 <tr><td><code>-t, --title &lt;string&gt;</code></td><td>New title</td></tr>
@@ -869,9 +872,9 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv milestone list</code></h2>
 <p>List milestones</p>
 <pre><code>gv milestone list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of milestones to list</td></tr>
@@ -884,9 +887,9 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv milestone view</code></h2>
 <p>Show a milestone</p>
 <pre><code>gv milestone view &lt;title&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
@@ -903,15 +906,15 @@ fixed palette so the command matches gh, which does not require a color.
 <h2><code>gv org list</code></h2>
 <p>List organizations for the authenticated user</p>
 <pre><code>gv org list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of organizations to list</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv org list</code></pre>
 </div>
 
@@ -934,15 +937,15 @@ takes the same token gv uses — see `gv auth docker-login`.</p>
 <p>This cannot be undone: an image deleted from the registry is gone, and anyone
 pulling that tag will start getting errors.</p>
 <pre><code>gv package delete [&lt;owner&gt;/]&lt;package&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--org</code></td><td>The owner is an organization</td></tr>
 <tr><td><code>--type &lt;type&gt;</code></td><td>Package type: {container|generic|debian|rpm|maven|npm|pypi|helm|nuget|go}</td></tr>
 <tr><td><code>--version &lt;id&gt;</code></td><td>Delete only this version id</td></tr>
 <tr><td><code>--yes</code></td><td>Skip the confirmation prompt</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv package delete gv --version 42
   $ gv package delete veryviolet/gv --yes</code></pre>
 </div>
@@ -955,16 +958,16 @@ pulling that tag will start getting errors.</p>
 which is shared by the whole platform and sorted by name: gv starts at the
 owner&#39;s prefix rather than walking the catalogue from the beginning.</p>
 <pre><code>gv package list [&lt;owner&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the packages as JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of packages to list</td></tr>
 <tr><td><code>--tags</code></td><td>Also fetch the tags of each image</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv package list
   $ gv package list veryviolet --tags</code></pre>
 </div>
@@ -979,9 +982,9 @@ guessed from the extension and can be forced with --kind.</p>
 <p>Files are immutable: republishing the same name, version and architecture
 fails until the existing version is deleted.</p>
 <pre><code>gv package push &lt;file&gt;... [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--component &lt;component&gt;</code></td><td>Debian component</td></tr>
 <tr><td><code>--distribution &lt;distribution&gt;</code></td><td>Debian distribution</td></tr>
 <tr><td><code>--group &lt;group&gt;</code></td><td>RPM group; empty publishes to the owner-wide repository</td></tr>
@@ -990,7 +993,7 @@ fails until the existing version is deleted.</p>
 <tr><td><code>--owner &lt;owner&gt;</code></td><td>Publish under this owner instead of the authenticated user</td></tr>
 <tr><td><code>--version &lt;version&gt;</code></td><td>Generic package version</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv package push dist/gv_0.2.0-1_amd64.deb
   $ gv package push dist/*.rpm --group gv
   $ gv package push notes.txt --kind generic --name gv --version 0.2.0</code></pre>
@@ -1004,9 +1007,9 @@ fails until the existing version is deleted.</p>
 belongs to an organization: users and organizations live under different API
 paths and gv cannot tell them apart from the name alone.</p>
 <pre><code>gv package versions [&lt;owner&gt;/]&lt;package&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the versions as JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of versions to list</td></tr>
@@ -1014,7 +1017,7 @@ paths and gv cannot tell them apart from the name alone.</p>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>--type &lt;type&gt;</code></td><td>Package type: {container|generic|debian|rpm|maven|npm|pypi|helm|nuget|go}</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv package versions gv
   $ gv package versions veryviolet/gv
   $ gv package versions myorg/service --org</code></pre>
@@ -1031,9 +1034,9 @@ has no &#34;pr merge&#34; command. Merge from the web interface. Reviews are
 &#34;pr review&#34;; marking a draft ready is also missing from the API, which has
 no field for it on update.</p>
 <pre><code>gv pr &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1046,12 +1049,12 @@ no field for it on update.</p>
 deployment publishes those refs, so it falls back to fetching the head branch
 directly from the fork it lives in.</p>
 <pre><code>gv pr checkout &lt;number&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --branch &lt;name&gt;</code></td><td>Local branch name to create</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr checkout 42
   $ gv pr checkout 42 --branch review-42</code></pre>
 </div>
@@ -1060,9 +1063,9 @@ directly from the fork it lives in.</p>
 <h2><code>gv pr checks</code></h2>
 <p>Show CI runs for a pull request</p>
 <pre><code>gv pr checks [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
@@ -1073,12 +1076,12 @@ directly from the fork it lives in.</p>
 <h2><code>gv pr close</code></h2>
 <p>Close a pull request</p>
 <pre><code>gv pr close [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Leave a closing comment</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr close 42 --comment &#34;Superseded by #45&#34;</code></pre>
 </div>
 
@@ -1086,13 +1089,13 @@ directly from the fork it lives in.</p>
 <h2><code>gv pr comment</code></h2>
 <p>Add a comment to a pull request</p>
 <pre><code>gv pr comment [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Comment body</td></tr>
 <tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Read the body from file (use &#34;-&#34; for stdin)</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr comment --body &#34;LGTM&#34;
   $ gv pr comment 12 --body-file notes.md</code></pre>
 </div>
@@ -1101,14 +1104,14 @@ directly from the fork it lives in.</p>
 <h2><code>gv pr commits</code></h2>
 <p>List the commits of a pull request</p>
 <pre><code>gv pr commits [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the commits as JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr commits 42</code></pre>
 </div>
 
@@ -1119,9 +1122,9 @@ directly from the fork it lives in.</p>
 <p>The head branch defaults to the current git branch and the base branch to the
 repository&#39;s default branch. A title is required; gv does not open an editor.</p>
 <pre><code>gv pr create [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-a, --assignee &lt;people&gt;</code></td><td>Assign people to the pull request</td></tr>
 <tr><td><code>-B, --base &lt;branch&gt;</code></td><td>The branch to merge into</td></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Body of the pull request</td></tr>
@@ -1133,7 +1136,7 @@ repository&#39;s default branch. A title is required; gv does not open an editor
 <tr><td><code>-t, --title &lt;string&gt;</code></td><td>Title of the pull request</td></tr>
 <tr><td><code>-w, --web</code></td><td>Open the compare page in a browser instead</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr create --title &#34;Fix pagination&#34; --body &#34;Closes #12&#34;
   $ gv pr create -t &#34;WIP&#34; --draft --base develop
   $ gv pr create -t &#34;Docs&#34; -F description.md --push</code></pre>
@@ -1146,12 +1149,12 @@ repository&#39;s default branch. A title is required; gv does not open an editor
 <p>The diff is assembled from the per-file patches the API returns, so it is a
 unified diff without the commit headers a &#34;git format-patch&#34; would carry.</p>
 <pre><code>gv pr diff [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--name-only</code></td><td>Print only the names of the changed files</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr diff
   $ gv pr diff 42 --name-only</code></pre>
 </div>
@@ -1162,15 +1165,15 @@ unified diff without the commit headers a &#34;git format-patch&#34; would carry
 <p>Change the title, body or base branch of a pull request.</p>
 <p>Only the flags you pass are sent, so unspecified fields keep their values.</p>
 <pre><code>gv pr edit [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-B, --base &lt;branch&gt;</code></td><td>New base branch</td></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>New body</td></tr>
 <tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Read the new body from file (use &#34;-&#34; for stdin)</td></tr>
 <tr><td><code>-t, --title &lt;string&gt;</code></td><td>New title</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr edit 42 --title &#34;Better title&#34;
   $ gv pr edit 42 --body-file notes.md
   $ gv pr edit 42 --base develop</code></pre>
@@ -1180,14 +1183,14 @@ unified diff without the commit headers a &#34;git format-patch&#34; would carry
 <h2><code>gv pr files</code></h2>
 <p>List the files a pull request changes</p>
 <pre><code>gv pr files [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the files as JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr files 42</code></pre>
 </div>
 
@@ -1195,9 +1198,9 @@ unified diff without the commit headers a &#34;git format-patch&#34; would carry
 <h2><code>gv pr list</code></h2>
 <p>List pull requests</p>
 <pre><code>gv pr list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-B, --base &lt;branch&gt;</code></td><td>Filter by base branch</td></tr>
 <tr><td><code>--direction &lt;direction&gt;</code></td><td>Sort direction: {asc|desc}</td></tr>
 <tr><td><code>-H, --head &lt;string&gt;</code></td><td>Filter by head branch, as &#34;branch&#34; or &#34;owner:branch&#34;</td></tr>
@@ -1209,7 +1212,7 @@ unified diff without the commit headers a &#34;git format-patch&#34; would carry
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>-w, --web</code></td><td>List pull requests in a browser</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr list
   $ gv pr list --state all --limit 50
   $ gv pr list --base main --json --jq &#39;.[].title&#39;</code></pre>
@@ -1219,12 +1222,12 @@ unified diff without the commit headers a &#34;git format-patch&#34; would carry
 <h2><code>gv pr reopen</code></h2>
 <p>Reopen a closed pull request</p>
 <pre><code>gv pr reopen [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Leave a comment when reopening</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr reopen 42</code></pre>
 </div>
 
@@ -1235,16 +1238,16 @@ unified diff without the commit headers a &#34;git format-patch&#34; would carry
 <p>Exactly one of --approve, --comment or --request-changes is required.
 Without a number, the pull request for the current branch is reviewed.</p>
 <pre><code>gv pr review [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-a, --approve</code></td><td>Approve the pull request</td></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Body of the review</td></tr>
 <tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Read the body from file (use &#34;-&#34; for stdin)</td></tr>
 <tr><td><code>-c, --comment</code></td><td>Comment on the pull request</td></tr>
 <tr><td><code>-r, --request-changes</code></td><td>Request changes on the pull request</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr review --approve
   $ gv pr review 123 --request-changes --body &#34;needs a test&#34;</code></pre>
 </div>
@@ -1255,16 +1258,16 @@ Without a number, the pull request for the current branch is reviewed.</p>
 <p>Display the title, state, body and metadata of a pull request.</p>
 <p>Without a number, the pull request for the current branch is used.</p>
 <pre><code>gv pr view [&lt;number&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-c, --comments</code></td><td>Show the comment thread</td></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the pull request as JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>-w, --web</code></td><td>Open the pull request in a browser</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv pr view
   $ gv pr view 42 --comments
   $ gv pr view 42 --web</code></pre>
@@ -1277,9 +1280,9 @@ Without a number, the pull request for the current branch is reviewed.</p>
 <p>A project is addressed by the id the API returns. That id is what gh would
 call the project number.</p>
 <pre><code>gv project &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1300,12 +1303,12 @@ call the project number.</p>
 <h2><code>gv project column create</code></h2>
 <p>Add a column to a project</p>
 <pre><code>gv project column create &lt;project-id&gt; &lt;title&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--color &lt;string&gt;</code></td><td>Column color</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv project column create 12 Doing --color &#34;#1D76DB&#34;</code></pre>
 </div>
 
@@ -1317,9 +1320,9 @@ call the project number.</p>
 removes them from the project. The API names these task_action and
 move_status_id.</p>
 <pre><code>gv project column delete &lt;project-id&gt; &lt;column-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--move-to &lt;int&gt;</code></td><td>Move tasks into this column id</td></tr>
 <tr><td><code>--remove-tasks</code></td><td>Remove the column&#39;s tasks from the project</td></tr>
 <tr><td><code>--yes</code></td><td>Do not ask for confirmation</td></tr>
@@ -1330,9 +1333,9 @@ move_status_id.</p>
 <h2><code>gv project column edit</code></h2>
 <p>Edit a project column</p>
 <pre><code>gv project column edit &lt;project-id&gt; &lt;column-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--color &lt;string&gt;</code></td><td>New color</td></tr>
 <tr><td><code>--default</code></td><td>Make this the default column</td></tr>
 <tr><td><code>--sorting &lt;int&gt;</code></td><td>Sort position</td></tr>
@@ -1344,12 +1347,12 @@ move_status_id.</p>
 <h2><code>gv project create</code></h2>
 <p>Create a project</p>
 <pre><code>gv project create &lt;title&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>Description</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv project create &#34;Roadmap&#34; --description &#34;This quarter&#34;</code></pre>
 </div>
 
@@ -1357,9 +1360,9 @@ move_status_id.</p>
 <h2><code>gv project delete</code></h2>
 <p>Delete a project</p>
 <pre><code>gv project delete &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Do not ask for confirmation</td></tr>
 </table>
 </div>
@@ -1368,9 +1371,9 @@ move_status_id.</p>
 <h2><code>gv project edit</code></h2>
 <p>Edit a project</p>
 <pre><code>gv project edit &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>New description</td></tr>
 <tr><td><code>-t, --title &lt;string&gt;</code></td><td>New title</td></tr>
 </table>
@@ -1380,13 +1383,13 @@ move_status_id.</p>
 <h2><code>gv project item-add</code></h2>
 <p>Add an issue or pull request to a project</p>
 <pre><code>gv project item-add &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--issue &lt;int&gt;</code></td><td>Issue number to add</td></tr>
 <tr><td><code>--pr &lt;int&gt;</code></td><td>Pull request number to add</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv project item-add 3 --issue 12
   $ gv project item-add 3 --pr 4</code></pre>
 </div>
@@ -1395,12 +1398,12 @@ move_status_id.</p>
 <h2><code>gv project item-delete</code></h2>
 <p>Delete an item from a project</p>
 <pre><code>gv project item-delete &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--item &lt;int&gt;</code></td><td>Item id to delete</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv project item-delete 3 --item 18</code></pre>
 </div>
 
@@ -1408,9 +1411,9 @@ move_status_id.</p>
 <h2><code>gv project item-list</code></h2>
 <p>List items in a project</p>
 <pre><code>gv project item-list &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of items to list</td></tr>
@@ -1422,9 +1425,9 @@ move_status_id.</p>
 <h2><code>gv project list</code></h2>
 <p>List projects in a repository</p>
 <pre><code>gv project list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of projects to list</td></tr>
@@ -1436,9 +1439,9 @@ move_status_id.</p>
 <h2><code>gv project view</code></h2>
 <p>View a project</p>
 <pre><code>gv project view &lt;id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
@@ -1452,9 +1455,9 @@ move_status_id.</p>
 <p>A release is identified by its tag; the tag must already exist in the
 repository, or be created from --target when the release is published.</p>
 <pre><code>gv release &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1466,9 +1469,9 @@ repository, or be created from --target when the release is published.</p>
 <p>Files given as positional arguments or with --asset are uploaded once the
 release exists.</p>
 <pre><code>gv release create &lt;tag&gt; [&lt;file&gt;...] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-a, --asset &lt;files&gt;</code></td><td>Additional files to attach</td></tr>
 <tr><td><code>-d, --draft</code></td><td>Save the release as a draft</td></tr>
 <tr><td><code>-n, --notes &lt;string&gt;</code></td><td>Release notes</td></tr>
@@ -1477,7 +1480,7 @@ release exists.</p>
 <tr><td><code>--target &lt;string&gt;</code></td><td>Branch or commit the tag should point at</td></tr>
 <tr><td><code>-t, --title &lt;string&gt;</code></td><td>Title of the release</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv release create v0.1.0 --title &#34;gv 0.1.0&#34; --notes-file CHANGELOG.md
   $ gv release create v0.1.0 dist/*.deb dist/*.rpm
   $ gv release create v0.2.0-rc1 --prerelease --target main</code></pre>
@@ -1488,12 +1491,12 @@ release exists.</p>
 <p>Delete a release</p>
 <p>Delete a release. The git tag itself is left alone.</p>
 <pre><code>gv release delete &lt;tag&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Skip the confirmation prompt</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv release delete v0.1.0 --yes</code></pre>
 </div>
 
@@ -1504,15 +1507,15 @@ release exists.</p>
 <p>Without a tag, the latest release is used. --pattern selects assets by glob,
 matched against the file name. Repeat the flag to keep more than one pattern.</p>
 <pre><code>gv release download [&lt;tag&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--clobber</code></td><td>Overwrite existing files</td></tr>
 <tr><td><code>-D, --dir &lt;string&gt;</code></td><td>Directory to write files into</td></tr>
 <tr><td><code>-O, --output &lt;string&gt;</code></td><td>Write the single selected asset to this file</td></tr>
 <tr><td><code>-p, --pattern &lt;stringArray&gt;</code></td><td>Download only assets matching this glob</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv release download v0.3.2 --pattern &#39;*.tar.gz&#39;
   $ gv release download --dir dist</code></pre>
 </div>
@@ -1521,9 +1524,9 @@ matched against the file name. Repeat the flag to keep more than one pattern.</p
 <h2><code>gv release list</code></h2>
 <p>List releases</p>
 <pre><code>gv release list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the releases as JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of releases to list</td></tr>
@@ -1538,12 +1541,12 @@ matched against the file name. Repeat the flag to keep more than one pattern.</p
 <p>With --clobber an asset of the same name is deleted first; otherwise the API
 decides what to do with a duplicate name.</p>
 <pre><code>gv release upload &lt;tag&gt; &lt;file&gt;... [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--clobber</code></td><td>Replace assets of the same name</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv release upload v0.1.0 dist/gv_0.1.0_amd64.deb
   $ gv release upload v0.1.0 dist/* --clobber</code></pre>
 </div>
@@ -1553,9 +1556,9 @@ decides what to do with a duplicate name.</p>
 <p>Show a release</p>
 <p>Show a release and the files attached to it. Without a tag, the latest release is shown.</p>
 <pre><code>gv release view [&lt;tag&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the release as JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
@@ -1570,9 +1573,9 @@ decides what to do with a duplicate name.</p>
 <p>Commands that take a repository accept it as &#34;OWNER/REPO&#34;; run inside a git
 repository with a GitVerse remote and the argument can be omitted.</p>
 <pre><code>gv repo &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1584,13 +1587,13 @@ repository with a GitVerse remote and the argument can be omitted.</p>
 <p>Arguments after &#34;--&#34; are passed straight to git clone. When the repository is
 a fork, a remote named &#34;upstream&#34; is added for its parent.</p>
 <pre><code>gv repo clone &lt;repository&gt; [&lt;directory&gt;] [-- &lt;git-flags&gt;...]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-p, --protocol &lt;string&gt;</code></td><td>Clone protocol to use: {https|ssh}</td></tr>
 <tr><td><code>--upstream-remote-name &lt;name&gt;</code></td><td>Remote name to create for the parent of a fork</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo clone gitverse/rest-api-description
   $ gv repo clone veryviolet/gv gv-cli
   $ gv repo clone veryviolet/gv -- --depth 1</code></pre>
@@ -1604,9 +1607,9 @@ a fork, a remote named &#34;upstream&#34; is added for its parent.</p>
 name creates it under your own account. New repositories are private unless
 --public is given.</p>
 <pre><code>gv repo create &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--add-readme</code></td><td>Initialise the repository with a README</td></tr>
 <tr><td><code>-c, --clone</code></td><td>Clone the new repository afterwards</td></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>Description of the repository</td></tr>
@@ -1615,7 +1618,7 @@ name creates it under your own account. New repositories are private unless
 <tr><td><code>--public</code></td><td>Make the repository public</td></tr>
 <tr><td><code>--template</code></td><td>Mark the repository as a template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo create my-project --private --add-readme
   $ gv repo create myorg/service --description &#34;Billing service&#34; --public
   $ gv repo create tools --clone</code></pre>
@@ -1628,12 +1631,12 @@ name creates it under your own account. New repositories are private unless
 <p>Interactively you are asked to retype the full repository name. In scripts,
 pass --yes to skip the prompt.</p>
 <pre><code>gv repo delete [&lt;repository&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--yes</code></td><td>Skip the confirmation prompt</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo delete veryviolet/scratch
   $ gv repo delete veryviolet/scratch --yes</code></pre>
 </div>
@@ -1645,16 +1648,16 @@ pass --yes to skip the prompt.</p>
 <p>Run inside a clone of the upstream repository and pass --remote to add the new
 fork as a git remote.</p>
 <pre><code>gv repo fork [&lt;repository&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--clone</code></td><td>Clone the fork afterwards</td></tr>
 <tr><td><code>--fork-name &lt;string&gt;</code></td><td>Rename the forked repository</td></tr>
 <tr><td><code>--org &lt;organization&gt;</code></td><td>Create the fork in an organization</td></tr>
 <tr><td><code>--remote</code></td><td>Add the fork as a git remote in the current repository</td></tr>
 <tr><td><code>--remote-name &lt;name&gt;</code></td><td>Remote name to use with --remote</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo fork gitverse/rest-api-description --clone
   $ gv repo fork --org myorg --remote</code></pre>
 </div>
@@ -1675,9 +1678,9 @@ fork as a git remote.</p>
 <h2><code>gv repo group set</code></h2>
 <p>Move this repository into a group</p>
 <pre><code>gv repo group set [&lt;group-id&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--root</code></td><td>Move the repository to the organization root</td></tr>
 </table>
 </div>
@@ -1689,9 +1692,9 @@ fork as a git remote.</p>
 <p>The API returns every repository the token can see; the --fork, --source,
 --public and --private flags filter that list client-side.</p>
 <pre><code>gv repo list [&lt;owner&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--fork</code></td><td>Show only forks</td></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the repositories as JSON</td></tr>
@@ -1702,7 +1705,7 @@ fork as a git remote.</p>
 <tr><td><code>--source</code></td><td>Show only repositories that are not forks</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo list
   $ gv repo list veryviolet --limit 50
   $ gv repo list --org myorg --source</code></pre>
@@ -1712,9 +1715,9 @@ fork as a git remote.</p>
 <h2><code>gv repo migrate</code></h2>
 <p>Import a repository from another Git host</p>
 <pre><code>gv repo migrate &lt;source-url&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-d, --description &lt;string&gt;</code></td><td>Description</td></tr>
 <tr><td><code>--include-closed-issues</code></td><td>Also import closed issues</td></tr>
 <tr><td><code>--include-closed-pulls</code></td><td>Also import closed pull requests</td></tr>
@@ -1731,7 +1734,7 @@ fork as a git remote.</p>
 <tr><td><code>--token &lt;string&gt;</code></td><td>Token for the source API</td></tr>
 <tr><td><code>--username &lt;string&gt;</code></td><td>Username for the source</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo migrate https://github.com/cli/cli.git --name cli --issues --pulls --source-type github --token &#34;$GH_TOKEN&#34;</code></pre>
 </div>
 
@@ -1739,9 +1742,9 @@ fork as a git remote.</p>
 <h2><code>gv repo migrate-status</code></h2>
 <p>Show the status of a repository import</p>
 <pre><code>gv repo migrate-status [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--name &lt;string&gt;</code></td><td>Name of the imported repository</td></tr>
 <tr><td><code>--owner &lt;string&gt;</code></td><td>Owner of the imported repository</td></tr>
 </table>
@@ -1754,13 +1757,13 @@ fork as a git remote.</p>
 <p>By default the file is read from the repository&#39;s default branch. --ref names
 a branch, tag or commit; --ref-type says which of those it is.</p>
 <pre><code>gv repo read-file &lt;path&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--ref &lt;string&gt;</code></td><td>Branch, tag or commit to read from</td></tr>
 <tr><td><code>--ref-type &lt;string&gt;</code></td><td>What --ref is: {branch|tag|commit}</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo read-file README.md
   $ gv repo read-file README.md --ref v0.3.2 --ref-type tag</code></pre>
 </div>
@@ -1771,16 +1774,16 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <p>Display the description, statistics and README of a repository.</p>
 <p>Without an argument the repository of the current directory is used.</p>
 <pre><code>gv repo view [&lt;repository&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --branch &lt;branch&gt;</code></td><td>Read the README from this branch</td></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output the repository as JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>-w, --web</code></td><td>Open the repository in a browser</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv repo view
   $ gv repo view gitverse/rest-api-description
   $ gv repo view --web</code></pre>
@@ -1790,9 +1793,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv run</code></h2>
 <p>View and manage workflow runs</p>
 <pre><code>gv run &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1810,9 +1813,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <p>Without a run id, artifacts from the whole repository are considered.
 --name selects one artifact. Files are zip archives, written into --dir.</p>
 <pre><code>gv run download [&lt;run-id&gt;] [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--clobber</code></td><td>Overwrite existing files</td></tr>
 <tr><td><code>-D, --dir &lt;string&gt;</code></td><td>Directory to write files into</td></tr>
 <tr><td><code>-n, --name &lt;string&gt;</code></td><td>Download only the artifact with this name</td></tr>
@@ -1823,9 +1826,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv run list</code></h2>
 <p>List recent workflow runs</p>
 <pre><code>gv run list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --branch &lt;string&gt;</code></td><td>Filter by branch</td></tr>
 <tr><td><code>-e, --event &lt;string&gt;</code></td><td>Filter by triggering event</td></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
@@ -1835,7 +1838,7 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
 <tr><td><code>-u, --user &lt;string&gt;</code></td><td>Filter by user who triggered the run</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv run list --branch main --status failure</code></pre>
 </div>
 
@@ -1843,12 +1846,12 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv run rerun</code></h2>
 <p>Rerun a workflow run</p>
 <pre><code>gv run rerun &lt;run-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--job &lt;int&gt;</code></td><td>Rerun only this job id</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv run rerun 2342661
   $ gv run rerun 2342661 --job 4593881</code></pre>
 </div>
@@ -1857,9 +1860,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv run view</code></h2>
 <p>View a workflow run</p>
 <pre><code>gv run view &lt;run-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>
@@ -1870,9 +1873,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv run watch</code></h2>
 <p>Watch a run until it finishes</p>
 <pre><code>gv run watch &lt;run-id&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>--interval &lt;duration&gt;</code></td><td>How often to poll</td></tr>
 </table>
 </div>
@@ -1883,9 +1886,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <p>Manage Actions secrets on a repository, or on an organization with --org.</p>
 <p>The API returns names only. Values cannot be read back.</p>
 <pre><code>gv secret &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1894,9 +1897,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv secret delete</code></h2>
 <p>Delete a secret</p>
 <pre><code>gv secret delete &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>Delete an organization secret</td></tr>
 </table>
 </div>
@@ -1905,9 +1908,9 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <h2><code>gv secret list</code></h2>
 <p>List secrets</p>
 <pre><code>gv secret list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of secrets to list</td></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>List secrets of this organization</td></tr>
 </table>
@@ -1920,13 +1923,13 @@ a branch, tag or commit; --ref-type says which of those it is.</p>
 <p>The value is --body, or standard input when --body is omitted. The API takes
 the value as a query parameter.</p>
 <pre><code>gv secret set &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Value of the secret</td></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>Set an organization secret</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv secret set TOKEN --body &#34;$TOKEN&#34;</code></pre>
 </div>
 
@@ -1936,9 +1939,9 @@ the value as a query parameter.</p>
 <p>Manage Actions variables on a repository, or on an organization with --org.</p>
 <p>The organization flag is on each subcommand, as it is on gh.</p>
 <pre><code>gv variable &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -1947,9 +1950,9 @@ the value as a query parameter.</p>
 <h2><code>gv variable delete</code></h2>
 <p>Delete a variable</p>
 <pre><code>gv variable delete &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>Delete an organization variable</td></tr>
 </table>
 </div>
@@ -1958,9 +1961,9 @@ the value as a query parameter.</p>
 <h2><code>gv variable get</code></h2>
 <p>Get a variable value</p>
 <pre><code>gv variable get &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>Organization to read from</td></tr>
 </table>
 </div>
@@ -1969,9 +1972,9 @@ the value as a query parameter.</p>
 <h2><code>gv variable list</code></h2>
 <p>List variables</p>
 <pre><code>gv variable list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of variables to list</td></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>List variables of this organization</td></tr>
 </table>
@@ -1984,13 +1987,13 @@ the value as a query parameter.</p>
 <p>The value is --body, or standard input when --body is omitted. This matches
 gh variable set.</p>
 <pre><code>gv variable set &lt;name&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-b, --body &lt;string&gt;</code></td><td>Value of the variable</td></tr>
 <tr><td><code>-o, --org &lt;string&gt;</code></td><td>Set an organization variable</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv variable set MYVARIABLE --body &#34;$ENV_VALUE&#34;</code></pre>
 </div>
 
@@ -2004,9 +2007,9 @@ gh variable set.</p>
 <h2><code>gv workflow</code></h2>
 <p>View and run workflows</p>
 <pre><code>gv workflow &lt;command&gt;</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Select a repository using the OWNER/REPO format</td></tr>
 </table>
 </div>
@@ -2015,9 +2018,9 @@ gh variable set.</p>
 <h2><code>gv workflow list</code></h2>
 <p>List workflows</p>
 <pre><code>gv workflow list [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Maximum number of workflows to list</td></tr>
@@ -2032,14 +2035,14 @@ gh variable set.</p>
 <p>Inputs are -f key=value pairs. --ref selects the branch; --tag selects a tag
 instead. The API has those as two different query parameters.</p>
 <pre><code>gv workflow run &lt;workflow&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-f, --raw-field &lt;key=value&gt;</code></td><td>Add an input as key=value</td></tr>
 <tr><td><code>-r, --ref &lt;string&gt;</code></td><td>Branch to run, or a tag when --tag is set</td></tr>
 <tr><td><code>--tag</code></td><td>Treat --ref as a tag</td></tr>
 </table>
-<h3>Примеры</h3>
+<h3>Examples</h3>
 <pre><code>$ gv workflow run ci.yaml --ref main -f name=scully</code></pre>
 </div>
 
@@ -2047,9 +2050,9 @@ instead. The API has those as two different query parameters.</p>
 <h2><code>gv workflow view</code></h2>
 <p>View a workflow</p>
 <pre><code>gv workflow view &lt;workflow&gt; [flags]</code></pre>
-<h3>Флаги</h3>
+<h3>Flags</h3>
 <table>
-<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><th>Flag</th><th>Description</th></tr>
 <tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Filter the JSON output with a jq expression</td></tr>
 <tr><td><code>--json</code></td><td>Output JSON</td></tr>
 <tr><td><code>-t, --template &lt;template&gt;</code></td><td>Format the JSON output with a Go template</td></tr>

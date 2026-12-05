@@ -59,7 +59,7 @@ footer { margin-top:4rem; padding-top:1rem; border-top:1px solid var(--line); co
 </style>
 <body>
 <div class="wrap">
-<header><nav><a href="./">gv</a><a href="commands.html">Команды</a><a href="https://gitverse.ru/veryviolet/gv">Исходники</a><a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>
+<header><nav><a href="./">gv</a><a href="commands.html">Commands</a><a href="commands.ru.html">Команды</a><a href="https://gitverse.ru/veryviolet/gv">Исходники</a><a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>
 <h1>gv</h1>
 <p class="muted">Консольный клиент <a href="https://gitverse.ru">GitVerse</a>, устроенный по образцу
 <a href="https://cli.github.com"><code>gh</code></a>. Репозитории, pull request'ы, задачи и релизы
@@ -69,6 +69,8 @@ footer { margin-top:4rem; padding-top:1rem; border-top:1px solid var(--line); co
 gv pr list --state all
 gv issue create --title "Падает на старте" --body-file notes.md
 gv api /user --jq .login</code></pre>
+<p>Полный справочник: <a href="commands.ru.html">на русском</a> и <a href="commands.html">на английском</a>.
+В терминале <code>gv &lt;команда&gt; --help</code> печатает английский текст — тот же, что в английском справочнике.</p>
 
 <h2>Установка</h2>
 

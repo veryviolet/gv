@@ -1,0 +1,1995 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Справочник команд gv — GitVerse CLI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Полный русский справочник команд gv: auth, repo, pr, issue, release, package и api.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://veryviolet.gitverse.site/gv/commands.ru.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Справочник команд gv — GitVerse CLI">
+<meta property="og:description" content="Полный русский справочник команд gv: auth, repo, pr, issue, release, package и api.">
+<meta property="og:url" content="https://veryviolet.gitverse.site/gv/commands.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="gv — GitVerse CLI">
+<meta name="twitter:card" content="summary">
+<style>
+:root { --fg:#1a1a1a; --muted:#666; --bg:#fff; --code-bg:#f5f5f5; --line:#e3e3e3; --link:#2b5eb8; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg:#e6e6e6; --muted:#9a9a9a; --bg:#151515; --code-bg:#1f1f1f; --line:#333; --link:#79a9f0; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.wrap { max-width:52rem; margin:0 auto; padding:2.5rem 1.2rem 5rem; }
+header { border-bottom:1px solid var(--line); margin-bottom:2rem; padding-bottom:1rem; }
+header nav a { margin-right:1.2rem; }
+h1 { font-size:2rem; margin:.2rem 0 .4rem; }
+h2 { font-size:1.35rem; margin-top:2.5rem; padding-top:.4rem; border-top:1px solid var(--line); }
+h3 { font-size:1.05rem; margin-top:1.8rem; }
+a { color:var(--link); text-decoration:none; }
+a:hover { text-decoration:underline; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em;
+       background:var(--code-bg); padding:.12em .35em; border-radius:4px; }
+pre { background:var(--code-bg); padding:.9rem 1.1rem; border-radius:8px; overflow-x:auto; }
+pre code { background:none; padding:0; }
+table { border-collapse:collapse; width:100%; margin:1rem 0; display:block; overflow-x:auto; }
+th,td { text-align:left; padding:.45rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-weight:600; }
+.muted { color:var(--muted); }
+.cmd { margin-bottom:2.5rem; }
+.toc { columns:2; column-gap:2rem; padding-left:1.1rem; }
+@media (max-width:40rem) { .toc { columns:1; } }
+footer { margin-top:4rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+</style>
+<body>
+<div class="wrap">
+<header><nav><a href="./">gv</a><a href="commands.html">Commands</a><a href="commands.ru.html">Команды</a><a href="https://gitverse.ru/veryviolet/gv">Исходники</a><a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>
+<h1>Справочник команд</h1>
+<p>Тот же справочник на английском — <a href="commands.html">Commands</a>. В терминале <code>gv &lt;команда&gt; --help</code> печатает английский текст.</p>
+<ul class="toc">
+<li><a href="#gv-api"><code>gv api</code></a></li>
+<li><a href="#gv-auth"><code>gv auth</code></a></li>
+<li><a href="#gv-auth-docker-login"><code>gv auth docker-login</code></a></li>
+<li><a href="#gv-auth-login"><code>gv auth login</code></a></li>
+<li><a href="#gv-auth-logout"><code>gv auth logout</code></a></li>
+<li><a href="#gv-auth-setup-git"><code>gv auth setup-git</code></a></li>
+<li><a href="#gv-auth-status"><code>gv auth status</code></a></li>
+<li><a href="#gv-auth-token"><code>gv auth token</code></a></li>
+<li><a href="#gv-group"><code>gv group</code></a></li>
+<li><a href="#gv-group-create"><code>gv group create</code></a></li>
+<li><a href="#gv-group-delete"><code>gv group delete</code></a></li>
+<li><a href="#gv-group-edit"><code>gv group edit</code></a></li>
+<li><a href="#gv-group-grant"><code>gv group grant</code></a></li>
+<li><a href="#gv-group-grant-add"><code>gv group grant add</code></a></li>
+<li><a href="#gv-group-grant-delete"><code>gv group grant delete</code></a></li>
+<li><a href="#gv-group-grant-list"><code>gv group grant list</code></a></li>
+<li><a href="#gv-group-invitation"><code>gv group invitation</code></a></li>
+<li><a href="#gv-group-invitation-accept"><code>gv group invitation accept</code></a></li>
+<li><a href="#gv-group-invitation-cancel"><code>gv group invitation cancel</code></a></li>
+<li><a href="#gv-group-invitation-decline"><code>gv group invitation decline</code></a></li>
+<li><a href="#gv-group-invitation-list"><code>gv group invitation list</code></a></li>
+<li><a href="#gv-group-tree"><code>gv group tree</code></a></li>
+<li><a href="#gv-group-view"><code>gv group view</code></a></li>
+<li><a href="#gv-issue"><code>gv issue</code></a></li>
+<li><a href="#gv-issue-attach"><code>gv issue attach</code></a></li>
+<li><a href="#gv-issue-close"><code>gv issue close</code></a></li>
+<li><a href="#gv-issue-comment"><code>gv issue comment</code></a></li>
+<li><a href="#gv-issue-create"><code>gv issue create</code></a></li>
+<li><a href="#gv-issue-delete"><code>gv issue delete</code></a></li>
+<li><a href="#gv-issue-develop"><code>gv issue develop</code></a></li>
+<li><a href="#gv-issue-edit"><code>gv issue edit</code></a></li>
+<li><a href="#gv-issue-list"><code>gv issue list</code></a></li>
+<li><a href="#gv-issue-reopen"><code>gv issue reopen</code></a></li>
+<li><a href="#gv-issue-sub"><code>gv issue sub</code></a></li>
+<li><a href="#gv-issue-sub-add"><code>gv issue sub add</code></a></li>
+<li><a href="#gv-issue-sub-list"><code>gv issue sub list</code></a></li>
+<li><a href="#gv-issue-sub-remove"><code>gv issue sub remove</code></a></li>
+<li><a href="#gv-issue-types"><code>gv issue types</code></a></li>
+<li><a href="#gv-issue-view"><code>gv issue view</code></a></li>
+<li><a href="#gv-label"><code>gv label</code></a></li>
+<li><a href="#gv-label-create"><code>gv label create</code></a></li>
+<li><a href="#gv-label-edit"><code>gv label edit</code></a></li>
+<li><a href="#gv-label-list"><code>gv label list</code></a></li>
+<li><a href="#gv-milestone"><code>gv milestone</code></a></li>
+<li><a href="#gv-milestone-close"><code>gv milestone close</code></a></li>
+<li><a href="#gv-milestone-create"><code>gv milestone create</code></a></li>
+<li><a href="#gv-milestone-delete"><code>gv milestone delete</code></a></li>
+<li><a href="#gv-milestone-edit"><code>gv milestone edit</code></a></li>
+<li><a href="#gv-milestone-list"><code>gv milestone list</code></a></li>
+<li><a href="#gv-milestone-view"><code>gv milestone view</code></a></li>
+<li><a href="#gv-org"><code>gv org</code></a></li>
+<li><a href="#gv-org-list"><code>gv org list</code></a></li>
+<li><a href="#gv-package"><code>gv package</code></a></li>
+<li><a href="#gv-package-delete"><code>gv package delete</code></a></li>
+<li><a href="#gv-package-list"><code>gv package list</code></a></li>
+<li><a href="#gv-package-push"><code>gv package push</code></a></li>
+<li><a href="#gv-package-versions"><code>gv package versions</code></a></li>
+<li><a href="#gv-pr"><code>gv pr</code></a></li>
+<li><a href="#gv-pr-checkout"><code>gv pr checkout</code></a></li>
+<li><a href="#gv-pr-checks"><code>gv pr checks</code></a></li>
+<li><a href="#gv-pr-close"><code>gv pr close</code></a></li>
+<li><a href="#gv-pr-comment"><code>gv pr comment</code></a></li>
+<li><a href="#gv-pr-commits"><code>gv pr commits</code></a></li>
+<li><a href="#gv-pr-create"><code>gv pr create</code></a></li>
+<li><a href="#gv-pr-diff"><code>gv pr diff</code></a></li>
+<li><a href="#gv-pr-edit"><code>gv pr edit</code></a></li>
+<li><a href="#gv-pr-files"><code>gv pr files</code></a></li>
+<li><a href="#gv-pr-list"><code>gv pr list</code></a></li>
+<li><a href="#gv-pr-reopen"><code>gv pr reopen</code></a></li>
+<li><a href="#gv-pr-review"><code>gv pr review</code></a></li>
+<li><a href="#gv-pr-view"><code>gv pr view</code></a></li>
+<li><a href="#gv-project"><code>gv project</code></a></li>
+<li><a href="#gv-project-close"><code>gv project close</code></a></li>
+<li><a href="#gv-project-column"><code>gv project column</code></a></li>
+<li><a href="#gv-project-column-create"><code>gv project column create</code></a></li>
+<li><a href="#gv-project-column-delete"><code>gv project column delete</code></a></li>
+<li><a href="#gv-project-column-edit"><code>gv project column edit</code></a></li>
+<li><a href="#gv-project-create"><code>gv project create</code></a></li>
+<li><a href="#gv-project-delete"><code>gv project delete</code></a></li>
+<li><a href="#gv-project-edit"><code>gv project edit</code></a></li>
+<li><a href="#gv-project-item-add"><code>gv project item-add</code></a></li>
+<li><a href="#gv-project-item-delete"><code>gv project item-delete</code></a></li>
+<li><a href="#gv-project-item-list"><code>gv project item-list</code></a></li>
+<li><a href="#gv-project-list"><code>gv project list</code></a></li>
+<li><a href="#gv-project-view"><code>gv project view</code></a></li>
+<li><a href="#gv-release"><code>gv release</code></a></li>
+<li><a href="#gv-release-create"><code>gv release create</code></a></li>
+<li><a href="#gv-release-delete"><code>gv release delete</code></a></li>
+<li><a href="#gv-release-download"><code>gv release download</code></a></li>
+<li><a href="#gv-release-list"><code>gv release list</code></a></li>
+<li><a href="#gv-release-upload"><code>gv release upload</code></a></li>
+<li><a href="#gv-release-view"><code>gv release view</code></a></li>
+<li><a href="#gv-repo"><code>gv repo</code></a></li>
+<li><a href="#gv-repo-clone"><code>gv repo clone</code></a></li>
+<li><a href="#gv-repo-create"><code>gv repo create</code></a></li>
+<li><a href="#gv-repo-delete"><code>gv repo delete</code></a></li>
+<li><a href="#gv-repo-fork"><code>gv repo fork</code></a></li>
+<li><a href="#gv-repo-group"><code>gv repo group</code></a></li>
+<li><a href="#gv-repo-group-get"><code>gv repo group get</code></a></li>
+<li><a href="#gv-repo-group-set"><code>gv repo group set</code></a></li>
+<li><a href="#gv-repo-list"><code>gv repo list</code></a></li>
+<li><a href="#gv-repo-migrate"><code>gv repo migrate</code></a></li>
+<li><a href="#gv-repo-migrate-status"><code>gv repo migrate-status</code></a></li>
+<li><a href="#gv-repo-read-file"><code>gv repo read-file</code></a></li>
+<li><a href="#gv-repo-view"><code>gv repo view</code></a></li>
+<li><a href="#gv-run"><code>gv run</code></a></li>
+<li><a href="#gv-run-cancel"><code>gv run cancel</code></a></li>
+<li><a href="#gv-run-download"><code>gv run download</code></a></li>
+<li><a href="#gv-run-list"><code>gv run list</code></a></li>
+<li><a href="#gv-run-rerun"><code>gv run rerun</code></a></li>
+<li><a href="#gv-run-view"><code>gv run view</code></a></li>
+<li><a href="#gv-run-watch"><code>gv run watch</code></a></li>
+<li><a href="#gv-secret"><code>gv secret</code></a></li>
+<li><a href="#gv-secret-delete"><code>gv secret delete</code></a></li>
+<li><a href="#gv-secret-list"><code>gv secret list</code></a></li>
+<li><a href="#gv-secret-set"><code>gv secret set</code></a></li>
+<li><a href="#gv-variable"><code>gv variable</code></a></li>
+<li><a href="#gv-variable-delete"><code>gv variable delete</code></a></li>
+<li><a href="#gv-variable-get"><code>gv variable get</code></a></li>
+<li><a href="#gv-variable-list"><code>gv variable list</code></a></li>
+<li><a href="#gv-variable-set"><code>gv variable set</code></a></li>
+<li><a href="#gv-version"><code>gv version</code></a></li>
+<li><a href="#gv-workflow"><code>gv workflow</code></a></li>
+<li><a href="#gv-workflow-list"><code>gv workflow list</code></a></li>
+<li><a href="#gv-workflow-run"><code>gv workflow run</code></a></li>
+<li><a href="#gv-workflow-view"><code>gv workflow view</code></a></li>
+</ul>
+
+<div class="cmd" id="gv">
+<h2><code>gv</code></h2>
+<p>GitVerse из командной строки</p>
+<p>Репозитории, запросы на слияние и задачи GitVerse, не выходя из терминала.</p>
+<pre><code>gv &lt;command&gt; &lt;subcommand&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--hostname &lt;string&gt;</code></td><td>Хост GitVerse, с которым работать</td></tr>
+<tr><td><code>-v, --version</code></td><td>Показать версию gv</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo view veryviolet/gv
+  $ gv pr list
+  $ gv issue create --title &#34;Bug&#34; --body &#34;...&#34;
+  $ gv api /user</code></pre>
+</div>
+
+<div class="cmd" id="gv-api">
+<h2><code>gv api</code></h2>
+<p>Авторизованный запрос к API GitVerse</p>
+<p>Авторизованный HTTP-запрос к API GitVerse.</p>
+<p>Путь вида &#34;/user&#34; или &#34;repos/{owner}/{repo}/pulls&#34;. Полный URL тоже подходит. Подстановки {owner}, {repo} и {hostname} берутся из репозитория в текущем каталоге.</p>
+<p>По умолчанию метод GET, а если переданы параметры — POST. Для GET и HEAD параметры идут в query, для остальных методов — JSON-телом.</p>
+<p>--paginate забирает все страницы коллекции и склеивает массивы в один JSON-массив.</p>
+<pre><code>gv api &lt;endpoint&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-F, --field &lt;key=value&gt;</code></td><td>Типизированный параметр в виде ключ=значение</td></tr>
+<tr><td><code>-H, --header &lt;key:value&gt;</code></td><td>Заголовок HTTP-запроса в виде ключ:значение</td></tr>
+<tr><td><code>-i, --include</code></td><td>Включить строку статуса HTTP и заголовки ответа</td></tr>
+<tr><td><code>--input &lt;file&gt;</code></td><td>Отправить содержимое файла телом (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON-ответ выражением jq</td></tr>
+<tr><td><code>--limit &lt;n&gt;</code></td><td>Остановиться после n элементов при пагинации</td></tr>
+<tr><td><code>-X, --method &lt;string&gt;</code></td><td>HTTP-метод запроса</td></tr>
+<tr><td><code>--paginate</code></td><td>Забрать все страницы коллекции</td></tr>
+<tr><td><code>-f, --raw-field &lt;key=value&gt;</code></td><td>Строковый параметр в виде ключ=значение</td></tr>
+<tr><td><code>--silent</code></td><td>Не печатать тело ответа</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON-ответ шаблоном Go</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code># текущий пользователь
+  $ gv api /user
+
+  # запросы на слияние текущего репозитория
+  $ gv api repos/{owner}/{repo}/pulls
+
+  # все видимые репозитории, плоским списком имён
+  $ gv api /user/repos --paginate --jq &#39;.[].full_name&#39;
+
+  # создать задачу
+  $ gv api repos/{owner}/{repo}/issues -f title=&#39;Bug&#39; -f body=&#39;Steps...&#39;
+
+  # закрыть запрос на слияние
+  $ gv api -X PATCH repos/{owner}/{repo}/pulls/12 -f state=closed</code></pre>
+</div>
+
+<div class="cmd" id="gv-auth">
+<h2><code>gv auth</code></h2>
+<p>Вход в GitVerse</p>
+<p>Учётные данные, которыми пользуется gv.</p>
+<p>Вход через браузер сохраняет access-токен и refresh-токен. Личный токен выпускается в веб-интерфейсе. Файл `$GV_CONFIG_DIR/hosts.yml` хранится с правами 0600. Переменные GV_TOKEN и GITVERSE_TOKEN важнее файла и на диск не записываются.</p>
+<pre><code>gv auth &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-auth-docker-login">
+<h2><code>gv auth docker-login</code></h2>
+<p>Войти в реестр контейнеров GitVerse</p>
+<p>Авторизовать docker или podman в реестре контейнеров GitVerse токеном, который уже есть у gv.</p>
+<p>Реестр на том же хосте, что и репозитории, поэтому образы называются `&lt;хост&gt;/&lt;владелец&gt;/&lt;образ&gt;`. Токен передаётся движку через стандартный ввод и не попадает ни в список процессов, ни в историю оболочки.</p>
+<pre><code>gv auth docker-login [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--engine &lt;string&gt;</code></td><td>Движок контейнеров: {docker|podman|nerdctl}</td></tr>
+<tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Хост GitVerse, в чей реестр войти</td></tr>
+<tr><td><code>--verify</code></td><td>Проверить токен в реестре перед входом</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv auth docker-login
+  $ gv auth docker-login --engine podman</code></pre>
+</div>
+
+<div class="cmd" id="gv-auth-login">
+<h2><code>gv auth login</code></h2>
+<p>Войти через браузер или сохранить личный токен</p>
+<p>Вход через браузер или запись личного токена.</p>
+<p>Браузерный вход — Authorization Code с PKCE. На странице GitVerse пользователь входит через GigaID. Device flow платформа не даёт. Публичный client id приложения gv вшит в программу. Redirect ровно http://127.0.0.1:53682/callback.</p>
+<p>У публичного клиента нет секрета. --client-id и GV_OAUTH_CLIENT_ID подменяют вшитый id. --client-secret нужен только конфиденциальному приложению.</p>
+<p>Access-токен живёт час. gv обновляет его сам по refresh-токену. Refresh-токен живёт 30 дней и при каждом обновлении меняется. Повторный вход нужен, только если 30 дней не было ни одной команды gv.</p>
+<p>--with-token читает личный токен из стандартного ввода. Это путь для CI. Токен создаётся на https://gitverse.ru/settings/tokens.</p>
+<pre><code>gv auth login [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--client-id &lt;string&gt;</code></td><td>Client id публичного OAuth-приложения вместо вшитого</td></tr>
+<tr><td><code>--client-secret &lt;string&gt;</code></td><td>Секрет OAuth-клиента, только для конфиденциального приложения</td></tr>
+<tr><td><code>-p, --git-protocol &lt;string&gt;</code></td><td>Протокол для git: {https|ssh}</td></tr>
+<tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Хост GitVerse, на котором войти</td></tr>
+<tr><td><code>--scopes &lt;string&gt;</code></td><td>Области доступа через пробел</td></tr>
+<tr><td><code>--skip-verify</code></td><td>Сохранить токен, не проверяя его через API</td></tr>
+<tr><td><code>--with-token</code></td><td>Прочитать токен из стандартного ввода</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code># открыть браузер и войти через GigaID
+  $ gv auth login
+
+  # прочитать личный токен из файла
+  $ gv auth login --with-token &lt; token.txt</code></pre>
+</div>
+
+<div class="cmd" id="gv-auth-logout">
+<h2><code>gv auth logout</code></h2>
+<p>Удалить сохранённые учётные данные хоста</p>
+<p>Забыть токен, записанный для хоста GitVerse.</p>
+<p>Токены из GV_TOKEN и GITVERSE_TOKEN gv не хранит и этой командой не удаляет. Их снимают, убирая переменную окружения.</p>
+<pre><code>gv auth logout [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Хост, из которого выйти</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-auth-setup-git">
+<h2><code>gv auth setup-git</code></h2>
+<p>Настроить git на сохранённый токен</p>
+<p>Записать gv как credential helper git для хоста GitVerse.</p>
+<p>После этого `git clone`, `git fetch` и `git push` по HTTPS берут токен, который хранит gv. Отдельная настройка git не нужна.</p>
+<pre><code>gv auth setup-git [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Хост, который настроить</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-auth-status">
+<h2><code>gv auth status</code></h2>
+<p>Показать состояние входа</p>
+<p>Для каких хостов есть учётные данные, откуда они взяты и принимает ли их ещё API.</p>
+<pre><code>gv auth status [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Проверить один хост</td></tr>
+<tr><td><code>-t, --show-token</code></td><td>Показать токен в выводе</td></tr>
+<tr><td><code>--skip-verify</code></td><td>Не обращаться к API</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-auth-token">
+<h2><code>gv auth token</code></h2>
+<p>Напечатать токен, которым воспользуется gv</p>
+<p>Напечатать токен, который gv выберет для хоста.</p>
+<p>Удобно передавать другим программам, например `curl -H &#34;Authorization: Bearer $(gv auth token)&#34;`.</p>
+<pre><code>gv auth token [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-h, --hostname &lt;string&gt;</code></td><td>Хост, чей токен показать</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group">
+<h2><code>gv group</code></h2>
+<p>Группы репозиториев организации</p>
+<p>Группы репозиториев GitVerse.</p>
+<p>Группа принадлежит организации и может содержать репозитории и вложенные группы. Первый аргумент каждой команды — логин организации.</p>
+<pre><code>gv group &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-create">
+<h2><code>gv group create</code></h2>
+<p>Создать группу репозиториев</p>
+<pre><code>gv group create &lt;org&gt; &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Описание</td></tr>
+<tr><td><code>--display-name &lt;string&gt;</code></td><td>Имя, которое видно в интерфейсе</td></tr>
+<tr><td><code>--parent &lt;int&gt;</code></td><td>Id родительской группы</td></tr>
+<tr><td><code>--private</code></td><td>Сделать группу приватной</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv group create acme platform --display-name &#34;Platform&#34;
+  $ gv group create acme api --parent 12 --private</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-delete">
+<h2><code>gv group delete</code></h2>
+<p>Удалить группу репозиториев</p>
+<pre><code>gv group delete &lt;org&gt; &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group-edit">
+<h2><code>gv group edit</code></h2>
+<p>Изменить группу репозиториев</p>
+<pre><code>gv group edit &lt;org&gt; &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Новое описание</td></tr>
+<tr><td><code>--display-name &lt;string&gt;</code></td><td>Новое отображаемое имя</td></tr>
+<tr><td><code>--name &lt;string&gt;</code></td><td>Новое имя в адресе</td></tr>
+<tr><td><code>--parent &lt;int&gt;</code></td><td>Новый id родительской группы</td></tr>
+<tr><td><code>--private</code></td><td>Видимость; --private=false делает группу публичной</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group-grant">
+<h2><code>gv group grant</code></h2>
+<p>Кто имеет доступ к группе репозиториев</p>
+<pre><code>gv group grant &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-grant-add">
+<h2><code>gv group grant add</code></h2>
+<p>Выдать пользователю или команде доступ к группе</p>
+<pre><code>gv group grant add &lt;org&gt; &lt;group-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--access &lt;string&gt;</code></td><td>Режим доступа: {read|write|admin}</td></tr>
+<tr><td><code>--subject-id &lt;int&gt;</code></td><td>Числовой id пользователя или команды</td></tr>
+<tr><td><code>--subject-type &lt;string&gt;</code></td><td>user или team</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv group grant add acme 12 --subject-type user --subject-id 34 --access write</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-grant-delete">
+<h2><code>gv group grant delete</code></h2>
+<p>Снять доступ</p>
+<pre><code>gv group grant delete &lt;org&gt; &lt;group-id&gt; &lt;grant-id&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-grant-list">
+<h2><code>gv group grant list</code></h2>
+<p>Список доступов группы</p>
+<pre><code>gv group grant list &lt;org&gt; &lt;group-id&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-invitation">
+<h2><code>gv group invitation</code></h2>
+<p>Приглашения в группы репозиториев</p>
+<p>Приглашения в группы репозиториев.</p>
+<p>list без --group показывает приглашения, адресованные вам. list --group показывает приглашения, которые отправила группа. accept и decline отвечают на приглашение, адресованное вам. cancel отзывает приглашение, которое отправила группа.</p>
+<pre><code>gv group invitation &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-invitation-accept">
+<h2><code>gv group invitation accept</code></h2>
+<p>Принять приглашение в группу</p>
+<pre><code>gv group invitation accept &lt;org&gt; &lt;invitation-id&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-group-invitation-cancel">
+<h2><code>gv group invitation cancel</code></h2>
+<p>Отозвать отправленное приглашение</p>
+<pre><code>gv group invitation cancel &lt;org&gt; &lt;group-id&gt; &lt;invitation-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group-invitation-decline">
+<h2><code>gv group invitation decline</code></h2>
+<p>Отклонить приглашение в группу</p>
+<pre><code>gv group invitation decline &lt;org&gt; &lt;invitation-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group-invitation-list">
+<h2><code>gv group invitation list</code></h2>
+<p>Список приглашений в группы</p>
+<pre><code>gv group invitation list &lt;org&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--group &lt;int&gt;</code></td><td>Исходящие приглашения группы с этим id</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group-tree">
+<h2><code>gv group tree</code></h2>
+<p>Один уровень дерева групп репозиториев</p>
+<pre><code>gv group tree &lt;org&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--parent &lt;int&gt;</code></td><td>Дочерние группы этого id</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-group-view">
+<h2><code>gv group view</code></h2>
+<p>Показать группу репозиториев</p>
+<pre><code>gv group view &lt;org&gt; [&lt;id&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--path &lt;string&gt;</code></td><td>Путь группы, например platform/api</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-issue">
+<h2><code>gv issue</code></h2>
+<p>Задачи</p>
+<p>Список, просмотр, создание и закрытие задач.</p>
+<p>GitVerse отдаёт задачи и запросы на слияние одним эндпоинтом. gv убирает запросы на слияние из списка задач, пока не передан --include-prs.</p>
+<pre><code>gv issue &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-issue-attach">
+<h2><code>gv issue attach</code></h2>
+<p>Прикрепить файлы к задаче</p>
+<pre><code>gv issue attach &lt;number&gt; [&lt;file&gt;...] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--delete &lt;int&gt;</code></td><td>Удалить вложение с этим id</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue attach 12 screenshot.png
+  $ gv issue attach 12 --delete 34</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-close">
+<h2><code>gv issue close</code></h2>
+<p>Закрыть задачу</p>
+<pre><code>gv issue close &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Комментарий при закрытии</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue close 12 --comment &#34;Fixed in 1.4.1&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-comment">
+<h2><code>gv issue comment</code></h2>
+<p>Комментарий к задаче или запросу на слияние</p>
+<p>Добавить комментарий.</p>
+<p>Один и тот же эндпоинт обслуживает задачи и запросы на слияние, поэтому команда годится для обоих.</p>
+<pre><code>gv issue comment &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Текст комментария</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать комментарий из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue comment 12 --body &#34;Reproduced on 1.4.0&#34;
+  $ git log -1 | gv issue comment 12 --body-file -</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-create">
+<h2><code>gv issue create</code></h2>
+<p>Открыть задачу</p>
+<p>Создать задачу.</p>
+<p>Заголовок обязателен, редактор gv не открывает. Длинный текст читается через --body-file - из стандартного ввода.</p>
+<pre><code>gv issue create [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-a, --assignee &lt;people&gt;</code></td><td>Назначить исполнителей задачи</td></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Текст задачи</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать текст из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>--due-date &lt;date&gt;</code></td><td>Срок в формате YYYY-MM-DD</td></tr>
+<tr><td><code>-l, --label &lt;labels&gt;</code></td><td>Добавить задаче метки</td></tr>
+<tr><td><code>-m, --milestone &lt;title&gt;</code></td><td>Название этапа</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Заголовок задачи</td></tr>
+<tr><td><code>--type &lt;gv issue types&gt;</code></td><td>Код типа задачи из gv issue types</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть форму новой задачи в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue create --title &#34;Crash on startup&#34; --body &#34;Steps: ...&#34;
+  $ gv issue create -t &#34;Docs&#34; -F notes.md --label docs --assignee veryviolet</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-delete">
+<h2><code>gv issue delete</code></h2>
+<p>Удалить задачу</p>
+<p>Удалить задачу. Это нельзя отменить.</p>
+<p>В интерактиве нужно заново ввести номер задачи. В скриптах подтверждение снимает --yes.</p>
+<pre><code>gv issue delete &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue delete 12 --yes</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-develop">
+<h2><code>gv issue develop</code></h2>
+<p>Ветки и запросы на слияние, связанные с задачей</p>
+<pre><code>gv issue develop &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --branch &lt;string&gt;</code></td><td>Привязать эту ветку</td></tr>
+<tr><td><code>-l, --list</code></td><td>Показать связанные ветки и запросы на слияние</td></tr>
+<tr><td><code>--pull &lt;int&gt;</code></td><td>Привязать запрос на слияние с этим номером</td></tr>
+<tr><td><code>--remove-branch &lt;string&gt;</code></td><td>Отвязать эту ветку</td></tr>
+<tr><td><code>--remove-pull &lt;int&gt;</code></td><td>Отвязать запрос на слияние с этим номером</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue develop 12 --list
+  $ gv issue develop 12 --branch feature
+  $ gv issue develop 12 --pull 4
+  $ gv issue develop 12 --remove-branch feature</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-edit">
+<h2><code>gv issue edit</code></h2>
+<p>Изменить задачу</p>
+<p>Изменить заголовок, текст, метки или исполнителей задачи.</p>
+<p>Уходят только переданные флаги. --label и --assignee заменяют списки целиком, а не дополняют их: API принимает списки, а не дельты.</p>
+<pre><code>gv issue edit &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-a, --assignee &lt;logins&gt;</code></td><td>Заменить исполнителей этими логинами</td></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Новый текст</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать новый текст из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>--due-date &lt;date&gt;</code></td><td>Новый срок в формате YYYY-MM-DD</td></tr>
+<tr><td><code>-l, --label &lt;names&gt;</code></td><td>Заменить метки этими именами</td></tr>
+<tr><td><code>-m, --milestone &lt;title&gt;</code></td><td>Название этапа</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Новый заголовок</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue edit 12 --title &#34;Clearer title&#34;
+  $ gv issue edit 12 --label bug --label regression</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-list">
+<h2><code>gv issue list</code></h2>
+<p>Список задач</p>
+<pre><code>gv issue list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-a, --assignee &lt;login&gt;</code></td><td>Фильтр по логину исполнителя</td></tr>
+<tr><td><code>--author &lt;login&gt;</code></td><td>Фильтр по логину автора</td></tr>
+<tr><td><code>--include-prs</code></td><td>Включить в список запросы на слияние</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести задачи как JSON</td></tr>
+<tr><td><code>-l, --label &lt;labels&gt;</code></td><td>Фильтр по меткам</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько задач показать</td></tr>
+<tr><td><code>--mention &lt;login&gt;</code></td><td>Фильтр по упомянутому логину</td></tr>
+<tr><td><code>--milestone &lt;milestone&gt;</code></td><td>Фильтр по этапу</td></tr>
+<tr><td><code>-S, --search &lt;query&gt;</code></td><td>Искать задачи запросом</td></tr>
+<tr><td><code>-s, --state &lt;string&gt;</code></td><td>Фильтр по состоянию: {open|closed|all}</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть список задач в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue list
+  $ gv issue list --state all --label bug --limit 100
+  $ gv issue list --assignee veryviolet --json --jq &#39;.[].title&#39;</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-reopen">
+<h2><code>gv issue reopen</code></h2>
+<p>Открыть закрытую задачу снова</p>
+<pre><code>gv issue reopen &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Комментарий при повторном открытии</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue reopen 12</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-sub">
+<h2><code>gv issue sub</code></h2>
+<p>Подзадачи</p>
+<pre><code>gv issue sub &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-sub-add">
+<h2><code>gv issue sub add</code></h2>
+<p>Привязать подзадачу</p>
+<pre><code>gv issue sub add &lt;parent&gt; &lt;child&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-sub-list">
+<h2><code>gv issue sub list</code></h2>
+<p>Список подзадач</p>
+<pre><code>gv issue sub list &lt;number&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-sub-remove">
+<h2><code>gv issue sub remove</code></h2>
+<p>Отвязать подзадачу</p>
+<pre><code>gv issue sub remove &lt;parent&gt; &lt;child&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-types">
+<h2><code>gv issue types</code></h2>
+<p>Типы задач организации</p>
+<pre><code>gv issue types &lt;org&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-issue-view">
+<h2><code>gv issue view</code></h2>
+<p>Показать задачу</p>
+<pre><code>gv issue view &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --comments</code></td><td>Показать комментарии</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести задачу как JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть задачу в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv issue view 12
+  $ gv issue view 12 --comments</code></pre>
+</div>
+
+<div class="cmd" id="gv-label">
+<h2><code>gv label</code></h2>
+<p>Метки</p>
+<p>Список, создание и правка меток репозитория.</p>
+<p>В API GitVerse нет удаления метки, поэтому команды label delete нет.</p>
+<pre><code>gv label &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-label-create">
+<h2><code>gv label create</code></h2>
+<p>Создать метку</p>
+<p>Создать метку.</p>
+<p>Цвет — шесть шестнадцатеричных цифр. Если цвет не задан, он берётся из фиксированной палитры, как в gh. --force обновляет цвет и описание уже существующей метки.</p>
+<pre><code>gv label create &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --color &lt;string&gt;</code></td><td>Цвет метки, шестнадцатеричный</td></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Описание метки</td></tr>
+<tr><td><code>--exclusive</code></td><td>Эксклюзивная метка; имя должно быть область/значение</td></tr>
+<tr><td><code>-f, --force</code></td><td>Обновить метку, если она уже есть</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv label create bug --description &#34;Something isn&#39;t working&#34; --color E99695
+  $ gv label create bug --force --color B60205</code></pre>
+</div>
+
+<div class="cmd" id="gv-label-edit">
+<h2><code>gv label edit</code></h2>
+<p>Изменить метку</p>
+<pre><code>gv label edit &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --color &lt;string&gt;</code></td><td>Новый цвет, шестнадцатеричный</td></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Новое описание</td></tr>
+<tr><td><code>--exclusive</code></td><td>Эксклюзивная ли метка (область/значение)</td></tr>
+<tr><td><code>-n, --name &lt;string&gt;</code></td><td>Новое имя</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv label edit bug --color B60205
+  $ gv label edit bug --name defect</code></pre>
+</div>
+
+<div class="cmd" id="gv-label-list">
+<h2><code>gv label list</code></h2>
+<p>Список меток репозитория</p>
+<pre><code>gv label list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--archived</code></td><td>Включить архивные метки</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько меток показать</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-milestone">
+<h2><code>gv milestone</code></h2>
+<p>Этапы</p>
+<pre><code>gv milestone &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-milestone-close">
+<h2><code>gv milestone close</code></h2>
+<p>Закрыть этап</p>
+<pre><code>gv milestone close &lt;title&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-milestone-create">
+<h2><code>gv milestone create</code></h2>
+<p>Создать этап</p>
+<pre><code>gv milestone create &lt;title&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Описание</td></tr>
+<tr><td><code>--due &lt;string&gt;</code></td><td>Срок в том виде, как его понимает API</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv milestone create &#34;v0.4&#34; --description &#34;Next release&#34; --due 2026-12-31</code></pre>
+</div>
+
+<div class="cmd" id="gv-milestone-delete">
+<h2><code>gv milestone delete</code></h2>
+<p>Удалить этап</p>
+<pre><code>gv milestone delete &lt;title&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение в скриптах</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-milestone-edit">
+<h2><code>gv milestone edit</code></h2>
+<p>Изменить этап</p>
+<pre><code>gv milestone edit &lt;title&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Новое описание</td></tr>
+<tr><td><code>--due &lt;string&gt;</code></td><td>Новый срок</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Новый заголовок</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-milestone-list">
+<h2><code>gv milestone list</code></h2>
+<p>Список этапов</p>
+<pre><code>gv milestone list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько этапов показать</td></tr>
+<tr><td><code>-s, --state &lt;string&gt;</code></td><td>Фильтр по состоянию: {open|closed|all}</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-milestone-view">
+<h2><code>gv milestone view</code></h2>
+<p>Показать этап</p>
+<pre><code>gv milestone view &lt;title&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-org">
+<h2><code>gv org</code></h2>
+<p>Организации</p>
+<pre><code>gv org &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-org-list">
+<h2><code>gv org list</code></h2>
+<p>Организации текущего пользователя</p>
+<pre><code>gv org list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько организаций показать</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv org list</code></pre>
+</div>
+
+<div class="cmd" id="gv-package">
+<h2><code>gv package</code></h2>
+<p>Пакеты и образы контейнеров</p>
+<p>Пакеты, опубликованные на GitVerse.</p>
+<p>Образы контейнеров лежат в реестре на том же хосте, что и репозитории: образ называется `gitverse.ru/&lt;владелец&gt;/&lt;образ&gt;`, а `docker login gitverse.ru` берёт тот же токен, что и gv. См. `gv auth docker-login`.</p>
+<p>REST API умеет обращаться только к пакету с уже известным именем, поэтому `gv package list` читает каталог реестра.</p>
+<pre><code>gv package &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-package-delete">
+<h2><code>gv package delete</code></h2>
+<p>Удалить пакет или одну его версию</p>
+<p>Удалить пакет целиком или одну версию через --version.</p>
+<p>Это нельзя отменить: образ, удалённый из реестра, пропадает, и pull этого тега начнёт завершаться ошибкой.</p>
+<pre><code>gv package delete [&lt;owner&gt;/]&lt;package&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--org</code></td><td>Владелец — организация</td></tr>
+<tr><td><code>--type &lt;type&gt;</code></td><td>Тип пакета: {container|generic|debian|rpm|maven|npm|pypi|helm|nuget|go}</td></tr>
+<tr><td><code>--version &lt;id&gt;</code></td><td>Удалить только версию с этим id</td></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv package delete gv --version 42
+  $ gv package delete veryviolet/gv --yes</code></pre>
+</div>
+
+<div class="cmd" id="gv-package-list">
+<h2><code>gv package list</code></h2>
+<p>Образы контейнеров владельца</p>
+<p>Репозитории реестра, принадлежащие владельцу.</p>
+<p>REST API не умеет перечислять пакеты, поэтому команда читает каталог реестра. Каталог общий для платформы и отсортирован по имени: gv начинает с префикса владельца, а не с начала каталога.</p>
+<pre><code>gv package list [&lt;owner&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести пакеты как JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько пакетов показать</td></tr>
+<tr><td><code>--tags</code></td><td>Также запросить теги каждого образа</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv package list
+  $ gv package list veryviolet --tags</code></pre>
+</div>
+
+<div class="cmd" id="gv-package-push">
+<h2><code>gv package push</code></h2>
+<p>Опубликовать пакеты в реестры GitVerse</p>
+<p>Загрузить .deb, .rpm или произвольный файл в реестры пакетов.</p>
+<p>Метаданные репозитория подписывает сам реестр, поэтому клиенты проверяют пакеты опубликованным ключом. Тип угадывается по расширению и задаётся явно через --kind.</p>
+<p>Файлы неизменяемы: повторная публикация того же имени, версии и архитектуры не проходит, пока существующую версию не удалят.</p>
+<pre><code>gv package push &lt;file&gt;... [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--component &lt;component&gt;</code></td><td>Компонент Debian</td></tr>
+<tr><td><code>--distribution &lt;distribution&gt;</code></td><td>Дистрибутив Debian</td></tr>
+<tr><td><code>--group &lt;group&gt;</code></td><td>Группа RPM; пустое значение публикует в общий репозиторий владельца</td></tr>
+<tr><td><code>--kind &lt;string&gt;</code></td><td>Реестр: {deb|rpm|generic} (если не задан, угадывается по расширению)</td></tr>
+<tr><td><code>--name &lt;name&gt;</code></td><td>Имя универсального пакета</td></tr>
+<tr><td><code>--owner &lt;owner&gt;</code></td><td>Публиковать от имени этого владельца, а не текущего пользователя</td></tr>
+<tr><td><code>--version &lt;version&gt;</code></td><td>Версия универсального пакета</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv package push dist/gv_0.2.0-1_amd64.deb
+  $ gv package push dist/*.rpm --group gv
+  $ gv package push notes.txt --kind generic --name gv --version 0.2.0</code></pre>
+</div>
+
+<div class="cmd" id="gv-package-versions">
+<h2><code>gv package versions</code></h2>
+<p>Версии пакета</p>
+<p>Опубликованные версии одного пакета.</p>
+<p>У образа контейнера имя версии — это тег. --org нужен, когда пакет принадлежит организации: у пользователей и организаций разные пути API, и по одному имени gv их не различает.</p>
+<pre><code>gv package versions [&lt;owner&gt;/]&lt;package&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести версии как JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько версий показать</td></tr>
+<tr><td><code>--org</code></td><td>Владелец — организация</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>--type &lt;type&gt;</code></td><td>Тип пакета: {container|generic|debian|rpm|maven|npm|pypi|helm|nuget|go}</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv package versions gv
+  $ gv package versions veryviolet/gv
+  $ gv package versions myorg/service --org</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr">
+<h2><code>gv pr</code></h2>
+<p>Запросы на слияние</p>
+<p>Список, просмотр и создание запросов на слияние.</p>
+<p>Команды принимают номер запроса. Внутри git-каталога запрос для текущей ветки находится сам.</p>
+<p>В API GitVerse нет слияния запроса, поэтому команды pr merge нет. Слияние делается в веб-интерфейсе. Ревью — это pr review. Перевести черновик в готовый запрос API тоже не умеет: в обновлении нет такого поля.</p>
+<pre><code>gv pr &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-pr-checkout">
+<h2><code>gv pr checkout</code></h2>
+<p>Перейти на ветку запроса на слияние</p>
+<p>Забрать голову запроса на слияние и переключиться на неё.</p>
+<p>Сначала gv пробует серверный ref pull/&lt;номер&gt;/head. Не всякая установка GitVerse публикует такие ref, тогда голова забирается прямо из форка.</p>
+<pre><code>gv pr checkout &lt;number&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --branch &lt;name&gt;</code></td><td>Имя локальной ветки</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr checkout 42
+  $ gv pr checkout 42 --branch review-42</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-checks">
+<h2><code>gv pr checks</code></h2>
+<p>Проверки CI запроса на слияние</p>
+<pre><code>gv pr checks [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-pr-close">
+<h2><code>gv pr close</code></h2>
+<p>Закрыть запрос на слияние</p>
+<pre><code>gv pr close [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Комментарий при закрытии</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr close 42 --comment &#34;Superseded by #45&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-comment">
+<h2><code>gv pr comment</code></h2>
+<p>Комментарий к запросу на слияние</p>
+<pre><code>gv pr comment [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Текст комментария</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать текст из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr comment --body &#34;LGTM&#34;
+  $ gv pr comment 12 --body-file notes.md</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-commits">
+<h2><code>gv pr commits</code></h2>
+<p>Коммиты запроса на слияние</p>
+<pre><code>gv pr commits [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести коммиты как JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr commits 42</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-create">
+<h2><code>gv pr create</code></h2>
+<p>Открыть запрос на слияние</p>
+<p>Создать запрос на слияние.</p>
+<p>Голова по умолчанию — текущая ветка git, база — ветка по умолчанию репозитория. Заголовок обязателен, редактор gv не открывает.</p>
+<pre><code>gv pr create [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-a, --assignee &lt;people&gt;</code></td><td>Назначить исполнителей запроса на слияние</td></tr>
+<tr><td><code>-B, --base &lt;branch&gt;</code></td><td>Ветка, в которую сливать</td></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Текст запроса на слияние</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать текст из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>-d, --draft</code></td><td>Открыть запрос на слияние как черновик</td></tr>
+<tr><td><code>-H, --head &lt;branch&gt;</code></td><td>Ветка, в которой лежат коммиты</td></tr>
+<tr><td><code>-l, --label-id &lt;id&gt;</code></td><td>Добавить метки по числовому id</td></tr>
+<tr><td><code>--push</code></td><td>Сначала отправить голову ветки на remote</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Заголовок запроса на слияние</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть страницу сравнения в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr create --title &#34;Fix pagination&#34; --body &#34;Closes #12&#34;
+  $ gv pr create -t &#34;WIP&#34; --draft --base develop
+  $ gv pr create -t &#34;Docs&#34; -F description.md --push</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-diff">
+<h2><code>gv pr diff</code></h2>
+<p>Изменения запроса на слияние</p>
+<p>Напечатать патч запроса на слияние.</p>
+<p>Патч собирается из пофайловых патчей, которые отдаёт API. Это unified diff без заголовков коммитов, какие были бы у git format-patch.</p>
+<pre><code>gv pr diff [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--name-only</code></td><td>Печатать только имена изменённых файлов</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr diff
+  $ gv pr diff 42 --name-only</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-edit">
+<h2><code>gv pr edit</code></h2>
+<p>Изменить запрос на слияние</p>
+<p>Изменить заголовок, текст или базовую ветку запроса на слияние.</p>
+<p>Уходят только переданные флаги, остальные поля остаются как были.</p>
+<pre><code>gv pr edit [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-B, --base &lt;branch&gt;</code></td><td>Новая базовая ветка</td></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Новый текст</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать новый текст из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Новый заголовок</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr edit 42 --title &#34;Better title&#34;
+  $ gv pr edit 42 --body-file notes.md
+  $ gv pr edit 42 --base develop</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-files">
+<h2><code>gv pr files</code></h2>
+<p>Файлы, которые меняет запрос на слияние</p>
+<pre><code>gv pr files [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести файлы как JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr files 42</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-list">
+<h2><code>gv pr list</code></h2>
+<p>Список запросов на слияние</p>
+<pre><code>gv pr list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-B, --base &lt;branch&gt;</code></td><td>Фильтр по базовой ветке</td></tr>
+<tr><td><code>--direction &lt;direction&gt;</code></td><td>Направление сортировки: {asc|desc}</td></tr>
+<tr><td><code>-H, --head &lt;string&gt;</code></td><td>Фильтр по голове: ветка или владелец:ветка</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести запросы на слияние как JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько запросов на слияние показать</td></tr>
+<tr><td><code>--sort &lt;field&gt;</code></td><td>Сортировать по полю</td></tr>
+<tr><td><code>-s, --state &lt;string&gt;</code></td><td>Фильтр по состоянию: {open|closed|merged|all}</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть список запросов на слияние в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr list
+  $ gv pr list --state all --limit 50
+  $ gv pr list --base main --json --jq &#39;.[].title&#39;</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-reopen">
+<h2><code>gv pr reopen</code></h2>
+<p>Открыть закрытый запрос на слияние снова</p>
+<pre><code>gv pr reopen [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --comment &lt;comment&gt;</code></td><td>Комментарий при повторном открытии</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr reopen 42</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-review">
+<h2><code>gv pr review</code></h2>
+<p>Ревью запроса на слияние</p>
+<p>Добавить ревью к запросу на слияние.</p>
+<p>Нужен ровно один из флагов --approve, --comment или --request-changes. Без номера ревьюируется запрос текущей ветки.</p>
+<pre><code>gv pr review [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-a, --approve</code></td><td>Одобрить запрос на слияние</td></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Текст ревью</td></tr>
+<tr><td><code>-F, --body-file &lt;file&gt;</code></td><td>Прочитать текст из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>-c, --comment</code></td><td>Комментарий к запросу на слияние</td></tr>
+<tr><td><code>-r, --request-changes</code></td><td>Запросить правки в запросе на слияние</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr review --approve
+  $ gv pr review 123 --request-changes --body &#34;needs a test&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-pr-view">
+<h2><code>gv pr view</code></h2>
+<p>Показать запрос на слияние</p>
+<p>Заголовок, состояние, текст и поля запроса на слияние.</p>
+<p>Без номера берётся запрос текущей ветки.</p>
+<pre><code>gv pr view [&lt;number&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-c, --comments</code></td><td>Показать комментарии</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести запрос на слияние как JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть запрос на слияние в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv pr view
+  $ gv pr view 42 --comments
+  $ gv pr view 42 --web</code></pre>
+</div>
+
+<div class="cmd" id="gv-project">
+<h2><code>gv project</code></h2>
+<p>Проекты репозитория</p>
+<p>Проекты репозитория GitVerse.</p>
+<p>Проект адресуется id, который возвращает API. У gh этот id назывался бы номером проекта.</p>
+<pre><code>gv project &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-close">
+<h2><code>gv project close</code></h2>
+<p>Закрыть проект</p>
+<pre><code>gv project close &lt;id&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-project-column">
+<h2><code>gv project column</code></h2>
+<p>Колонки проекта</p>
+<pre><code>gv project column &lt;command&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-project-column-create">
+<h2><code>gv project column create</code></h2>
+<p>Добавить колонку в проект</p>
+<pre><code>gv project column create &lt;project-id&gt; &lt;title&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--color &lt;string&gt;</code></td><td>Цвет колонки</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv project column create 12 Doing --color &#34;#1D76DB&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-project-column-delete">
+<h2><code>gv project column delete</code></h2>
+<p>Удалить колонку проекта</p>
+<p>Удалить колонку проекта.</p>
+<p>--move-to переносит задачи колонки в другую колонку. --remove-tasks убирает их из проекта. В API это task_action и move_status_id.</p>
+<pre><code>gv project column delete &lt;project-id&gt; &lt;column-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--move-to &lt;int&gt;</code></td><td>Перенести задачи в колонку с этим id</td></tr>
+<tr><td><code>--remove-tasks</code></td><td>Убрать задачи колонки из проекта</td></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-column-edit">
+<h2><code>gv project column edit</code></h2>
+<p>Изменить колонку проекта</p>
+<pre><code>gv project column edit &lt;project-id&gt; &lt;column-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--color &lt;string&gt;</code></td><td>Новый цвет</td></tr>
+<tr><td><code>--default</code></td><td>Сделать колонку колонкой по умолчанию</td></tr>
+<tr><td><code>--sorting &lt;int&gt;</code></td><td>Позиция сортировки</td></tr>
+<tr><td><code>--title &lt;string&gt;</code></td><td>Новый заголовок</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-create">
+<h2><code>gv project create</code></h2>
+<p>Создать проект</p>
+<pre><code>gv project create &lt;title&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Описание</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv project create &#34;Roadmap&#34; --description &#34;This quarter&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-project-delete">
+<h2><code>gv project delete</code></h2>
+<p>Удалить проект</p>
+<pre><code>gv project delete &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-edit">
+<h2><code>gv project edit</code></h2>
+<p>Изменить проект</p>
+<pre><code>gv project edit &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Новое описание</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Новый заголовок</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-item-add">
+<h2><code>gv project item-add</code></h2>
+<p>Добавить задачу или запрос на слияние в проект</p>
+<pre><code>gv project item-add &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--issue &lt;int&gt;</code></td><td>Номер задачи, которую добавить</td></tr>
+<tr><td><code>--pr &lt;int&gt;</code></td><td>Номер запроса на слияние, который добавить</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv project item-add 3 --issue 12
+  $ gv project item-add 3 --pr 4</code></pre>
+</div>
+
+<div class="cmd" id="gv-project-item-delete">
+<h2><code>gv project item-delete</code></h2>
+<p>Удалить элемент из проекта</p>
+<pre><code>gv project item-delete &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--item &lt;int&gt;</code></td><td>Id элемента, который удалить</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv project item-delete 3 --item 18</code></pre>
+</div>
+
+<div class="cmd" id="gv-project-item-list">
+<h2><code>gv project item-list</code></h2>
+<p>Элементы проекта</p>
+<pre><code>gv project item-list &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько элементов показать</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-list">
+<h2><code>gv project list</code></h2>
+<p>Проекты репозитория</p>
+<pre><code>gv project list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько проектов показать</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-project-view">
+<h2><code>gv project view</code></h2>
+<p>Показать проект</p>
+<pre><code>gv project view &lt;id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-release">
+<h2><code>gv release</code></h2>
+<p>Релизы</p>
+<p>Публикация релизов и вложений.</p>
+<p>Релиз опознаётся по тегу. Тег уже должен быть в репозитории либо создаётся из --target в момент публикации.</p>
+<pre><code>gv release &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-release-create">
+<h2><code>gv release create</code></h2>
+<p>Опубликовать релиз</p>
+<p>Создать релиз для тега и при желании прикрепить файлы.</p>
+<p>Файлы из аргументов и из --asset загружаются, когда релиз уже создан.</p>
+<pre><code>gv release create &lt;tag&gt; [&lt;file&gt;...] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-a, --asset &lt;files&gt;</code></td><td>Дополнительные файлы, которые прикрепить</td></tr>
+<tr><td><code>-d, --draft</code></td><td>Сохранить релиз как черновик</td></tr>
+<tr><td><code>-n, --notes &lt;string&gt;</code></td><td>Заметки релиза</td></tr>
+<tr><td><code>-F, --notes-file &lt;file&gt;</code></td><td>Прочитать заметки релиза из файла (&#34;-&#34; — стандартный ввод)</td></tr>
+<tr><td><code>-p, --prerelease</code></td><td>Пометить релиз как предварительный</td></tr>
+<tr><td><code>--target &lt;string&gt;</code></td><td>Ветка или коммит, на которые должен указывать тег</td></tr>
+<tr><td><code>-t, --title &lt;string&gt;</code></td><td>Заголовок релиза</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv release create v0.1.0 --title &#34;gv 0.1.0&#34; --notes-file CHANGELOG.md
+  $ gv release create v0.1.0 dist/*.deb dist/*.rpm
+  $ gv release create v0.2.0-rc1 --prerelease --target main</code></pre>
+</div>
+
+<div class="cmd" id="gv-release-delete">
+<h2><code>gv release delete</code></h2>
+<p>Удалить релиз</p>
+<p>Удалить релиз. Git-тег при этом остаётся.</p>
+<pre><code>gv release delete &lt;tag&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv release delete v0.1.0 --yes</code></pre>
+</div>
+
+<div class="cmd" id="gv-release-download">
+<h2><code>gv release download</code></h2>
+<p>Скачать файлы релиза</p>
+<p>Скачать файлы, прикреплённые к релизу.</p>
+<p>Без тега берётся последний релиз. --pattern выбирает файлы по glob имени. Флаг можно повторить.</p>
+<pre><code>gv release download [&lt;tag&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--clobber</code></td><td>Перезаписывать существующие файлы</td></tr>
+<tr><td><code>-D, --dir &lt;string&gt;</code></td><td>Каталог, куда писать файлы</td></tr>
+<tr><td><code>-O, --output &lt;string&gt;</code></td><td>Записать единственный выбранный файл сюда</td></tr>
+<tr><td><code>-p, --pattern &lt;stringArray&gt;</code></td><td>Скачать только файлы, подходящие под этот glob</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv release download v0.3.2 --pattern &#39;*.tar.gz&#39;
+  $ gv release download --dir dist</code></pre>
+</div>
+
+<div class="cmd" id="gv-release-list">
+<h2><code>gv release list</code></h2>
+<p>Список релизов</p>
+<pre><code>gv release list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести релизы как JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько релизов показать</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-release-upload">
+<h2><code>gv release upload</code></h2>
+<p>Прикрепить файлы к релизу</p>
+<p>Загрузить файлы в уже существующий релиз.</p>
+<p>С --clobber файл с тем же именем сначала удаляется. Без флага решение о дубликате принимает API.</p>
+<pre><code>gv release upload &lt;tag&gt; &lt;file&gt;... [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--clobber</code></td><td>Заменить файлы с тем же именем</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv release upload v0.1.0 dist/gv_0.1.0_amd64.deb
+  $ gv release upload v0.1.0 dist/* --clobber</code></pre>
+</div>
+
+<div class="cmd" id="gv-release-view">
+<h2><code>gv release view</code></h2>
+<p>Показать релиз</p>
+<p>Показать релиз и прикреплённые файлы. Без тега показывается последний релиз.</p>
+<pre><code>gv release view [&lt;tag&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести релиз как JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть релиз в браузере</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-repo">
+<h2><code>gv repo</code></h2>
+<p>Репозитории GitVerse</p>
+<p>Создание, просмотр, клонирование и форк репозиториев.</p>
+<p>Репозиторий задаётся как ВЛАДЕЛЕЦ/ИМЯ. Внутри git-каталога с remote на GitVerse аргумент можно не писать.</p>
+<pre><code>gv repo &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-repo-clone">
+<h2><code>gv repo clone</code></h2>
+<p>Клонировать репозиторий</p>
+<p>Клонировать репозиторий GitVerse.</p>
+<p>Аргументы после -- передаются git clone как есть. Если репозиторий — форк, для родителя добавляется remote upstream.</p>
+<pre><code>gv repo clone &lt;repository&gt; [&lt;directory&gt;] [-- &lt;git-flags&gt;...]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-p, --protocol &lt;string&gt;</code></td><td>Протокол клонирования: {https|ssh}</td></tr>
+<tr><td><code>--upstream-remote-name &lt;name&gt;</code></td><td>Имя remote для родителя форка</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo clone gitverse/rest-api-description
+  $ gv repo clone veryviolet/gv gv-cli
+  $ gv repo clone veryviolet/gv -- --depth 1</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-create">
+<h2><code>gv repo create</code></h2>
+<p>Создать репозиторий</p>
+<p>Создать репозиторий на GitVerse.</p>
+<p>ВЛАДЕЛЕЦ/ИМЯ создаёт репозиторий в организации, где вы состоите. Одно имя создаёт его в вашем аккаунте. Новый репозиторий приватный, пока не передан --public.</p>
+<pre><code>gv repo create &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--add-readme</code></td><td>Создать репозиторий с README</td></tr>
+<tr><td><code>-c, --clone</code></td><td>После создания склонировать репозиторий</td></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Описание репозитория</td></tr>
+<tr><td><code>--gitignore &lt;templates&gt;</code></td><td>Шаблоны gitignore</td></tr>
+<tr><td><code>--private</code></td><td>Сделать репозиторий приватным (так и есть по умолчанию)</td></tr>
+<tr><td><code>--public</code></td><td>Сделать репозиторий публичным</td></tr>
+<tr><td><code>--template</code></td><td>Пометить репозиторий как шаблон</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo create my-project --private --add-readme
+  $ gv repo create myorg/service --description &#34;Billing service&#34; --public
+  $ gv repo create tools --clone</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-delete">
+<h2><code>gv repo delete</code></h2>
+<p>Удалить репозиторий</p>
+<p>Удалить репозиторий на GitVerse. Это нельзя отменить.</p>
+<p>В интерактиве нужно заново ввести полное имя. В скриптах подтверждение снимает --yes.</p>
+<pre><code>gv repo delete [&lt;repository&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--yes</code></td><td>Не спрашивать подтверждение</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo delete veryviolet/scratch
+  $ gv repo delete veryviolet/scratch --yes</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-fork">
+<h2><code>gv repo fork</code></h2>
+<p>Сделать форк репозитория</p>
+<p>Сделать форк в свой аккаунт или в организацию.</p>
+<p>Внутри клона исходного репозитория --remote добавляет новый форк как git remote.</p>
+<pre><code>gv repo fork [&lt;repository&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--clone</code></td><td>После создания склонировать форк</td></tr>
+<tr><td><code>--fork-name &lt;string&gt;</code></td><td>Переименовать форк</td></tr>
+<tr><td><code>--org &lt;organization&gt;</code></td><td>Создать форк в организации</td></tr>
+<tr><td><code>--remote</code></td><td>Добавить форк как git remote в текущем репозитории</td></tr>
+<tr><td><code>--remote-name &lt;name&gt;</code></td><td>Имя remote для --remote</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo fork gitverse/rest-api-description --clone
+  $ gv repo fork --org myorg --remote</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-group">
+<h2><code>gv repo group</code></h2>
+<p>Группа, в которой лежит репозиторий</p>
+<pre><code>gv repo group [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-group-get">
+<h2><code>gv repo group get</code></h2>
+<p>Показать группу репозитория</p>
+<pre><code>gv repo group get [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-group-set">
+<h2><code>gv repo group set</code></h2>
+<p>Перенести репозиторий в группу</p>
+<pre><code>gv repo group set [&lt;group-id&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--root</code></td><td>Перенести репозиторий в корень организации</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-repo-list">
+<h2><code>gv repo list</code></h2>
+<p>Список репозиториев</p>
+<p>Репозитории ваши, другого пользователя или организации.</p>
+<p>API возвращает все репозитории, которые видит токен. --fork, --source, --public и --private фильтруют этот список на клиенте.</p>
+<pre><code>gv repo list [&lt;owner&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--fork</code></td><td>Только форки</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести репозитории как JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько репозиториев показать</td></tr>
+<tr><td><code>--org &lt;organization&gt;</code></td><td>Репозитории организации</td></tr>
+<tr><td><code>--private</code></td><td>Только приватные репозитории</td></tr>
+<tr><td><code>--public</code></td><td>Только публичные репозитории</td></tr>
+<tr><td><code>--source</code></td><td>Только репозитории, которые не форки</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo list
+  $ gv repo list veryviolet --limit 50
+  $ gv repo list --org myorg --source</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-migrate">
+<h2><code>gv repo migrate</code></h2>
+<p>Импортировать репозиторий с другого Git-хоста</p>
+<pre><code>gv repo migrate &lt;source-url&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-d, --description &lt;string&gt;</code></td><td>Описание</td></tr>
+<tr><td><code>--include-closed-issues</code></td><td>Импортировать и закрытые задачи</td></tr>
+<tr><td><code>--include-closed-pulls</code></td><td>Импортировать и закрытые запросы на слияние</td></tr>
+<tr><td><code>--issues</code></td><td>Импортировать задачи</td></tr>
+<tr><td><code>--labels</code></td><td>Импортировать метки</td></tr>
+<tr><td><code>--milestones</code></td><td>Импортировать этапы</td></tr>
+<tr><td><code>--name &lt;string&gt;</code></td><td>Имя нового репозитория</td></tr>
+<tr><td><code>--owner &lt;string&gt;</code></td><td>Владелец нового репозитория</td></tr>
+<tr><td><code>--password &lt;string&gt;</code></td><td>Пароль источника</td></tr>
+<tr><td><code>--private</code></td><td>Сделать новый репозиторий приватным</td></tr>
+<tr><td><code>--pulls</code></td><td>Импортировать запросы на слияние</td></tr>
+<tr><td><code>--releases</code></td><td>Импортировать релизы</td></tr>
+<tr><td><code>--source-type &lt;string&gt;</code></td><td>Тип источника: {git|github|gitea|gitlab}</td></tr>
+<tr><td><code>--token &lt;string&gt;</code></td><td>Токен API источника</td></tr>
+<tr><td><code>--username &lt;string&gt;</code></td><td>Имя пользователя источника</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo migrate https://github.com/cli/cli.git --name cli --issues --pulls --source-type github --token &#34;$GH_TOKEN&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-migrate-status">
+<h2><code>gv repo migrate-status</code></h2>
+<p>Статус импорта репозитория</p>
+<pre><code>gv repo migrate-status [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--name &lt;string&gt;</code></td><td>Имя импортированного репозитория</td></tr>
+<tr><td><code>--owner &lt;string&gt;</code></td><td>Владелец импортированного репозитория</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-repo-read-file">
+<h2><code>gv repo read-file</code></h2>
+<p>Прочитать файл из репозитория</p>
+<p>Напечатать файл из репозитория.</p>
+<p>По умолчанию файл читается из ветки по умолчанию. --ref задаёт ветку, тег или коммит, --ref-type говорит, что именно это.</p>
+<pre><code>gv repo read-file &lt;path&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--ref &lt;string&gt;</code></td><td>Ветка, тег или коммит, откуда читать</td></tr>
+<tr><td><code>--ref-type &lt;string&gt;</code></td><td>Чем является --ref: {branch|tag|commit}</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo read-file README.md
+  $ gv repo read-file README.md --ref v0.3.2 --ref-type tag</code></pre>
+</div>
+
+<div class="cmd" id="gv-repo-view">
+<h2><code>gv repo view</code></h2>
+<p>Показать репозиторий</p>
+<p>Описание, статистика и README репозитория.</p>
+<p>Без аргумента берётся репозиторий текущего каталога.</p>
+<pre><code>gv repo view [&lt;repository&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --branch &lt;branch&gt;</code></td><td>Читать README из этой ветки</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести репозиторий как JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-w, --web</code></td><td>Открыть репозиторий в браузере</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv repo view
+  $ gv repo view gitverse/rest-api-description
+  $ gv repo view --web</code></pre>
+</div>
+
+<div class="cmd" id="gv-run">
+<h2><code>gv run</code></h2>
+<p>Запуски workflow</p>
+<pre><code>gv run &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-run-cancel">
+<h2><code>gv run cancel</code></h2>
+<p>Отменить запуск</p>
+<pre><code>gv run cancel &lt;run-id&gt; [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-run-download">
+<h2><code>gv run download</code></h2>
+<p>Скачать артефакты запуска</p>
+<p>Скачать архивы артефактов.</p>
+<p>Без id запуска рассматриваются артефакты всего репозитория. --name выбирает один артефакт. Файлы — zip, они пишутся в --dir.</p>
+<pre><code>gv run download [&lt;run-id&gt;] [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--clobber</code></td><td>Перезаписывать существующие файлы</td></tr>
+<tr><td><code>-D, --dir &lt;string&gt;</code></td><td>Каталог, куда писать файлы</td></tr>
+<tr><td><code>-n, --name &lt;string&gt;</code></td><td>Скачать только артефакт с этим именем</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-run-list">
+<h2><code>gv run list</code></h2>
+<p>Недавние запуски workflow</p>
+<pre><code>gv run list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --branch &lt;string&gt;</code></td><td>Фильтр по ветке</td></tr>
+<tr><td><code>-e, --event &lt;string&gt;</code></td><td>Фильтр по событию, которое запустило workflow</td></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько запусков показать</td></tr>
+<tr><td><code>-s, --status &lt;string&gt;</code></td><td>Фильтр по статусу</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+<tr><td><code>-u, --user &lt;string&gt;</code></td><td>Фильтр по пользователю, который запустил</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv run list --branch main --status failure</code></pre>
+</div>
+
+<div class="cmd" id="gv-run-rerun">
+<h2><code>gv run rerun</code></h2>
+<p>Запустить запуск ещё раз</p>
+<pre><code>gv run rerun &lt;run-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--job &lt;int&gt;</code></td><td>Повторить только задание с этим id</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv run rerun 2342661
+  $ gv run rerun 2342661 --job 4593881</code></pre>
+</div>
+
+<div class="cmd" id="gv-run-view">
+<h2><code>gv run view</code></h2>
+<p>Показать запуск</p>
+<pre><code>gv run view &lt;run-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-run-watch">
+<h2><code>gv run watch</code></h2>
+<p>Следить за запуском до конца</p>
+<pre><code>gv run watch &lt;run-id&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>--interval &lt;duration&gt;</code></td><td>Как часто опрашивать</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-secret">
+<h2><code>gv secret</code></h2>
+<p>Секреты Actions</p>
+<p>Секреты Actions репозитория или, с --org, организации.</p>
+<p>API возвращает только имена. Значение прочитать обратно нельзя.</p>
+<pre><code>gv secret &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-secret-delete">
+<h2><code>gv secret delete</code></h2>
+<p>Удалить секрет</p>
+<pre><code>gv secret delete &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Удалить секрет организации</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-secret-list">
+<h2><code>gv secret list</code></h2>
+<p>Список секретов</p>
+<pre><code>gv secret list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько секретов показать</td></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Секреты этой организации</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-secret-set">
+<h2><code>gv secret set</code></h2>
+<p>Записать секрет</p>
+<p>Создать или обновить секрет.</p>
+<p>Значение берётся из --body, а если флага нет — из стандартного ввода. API принимает значение параметром запроса.</p>
+<pre><code>gv secret set &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Значение секрета</td></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Записать секрет организации</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv secret set TOKEN --body &#34;$TOKEN&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-variable">
+<h2><code>gv variable</code></h2>
+<p>Переменные Actions</p>
+<p>Переменные Actions репозитория или, с --org, организации.</p>
+<p>Флаг организации стоит на каждой подкоманде, как у gh.</p>
+<pre><code>gv variable &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-variable-delete">
+<h2><code>gv variable delete</code></h2>
+<p>Удалить переменную</p>
+<pre><code>gv variable delete &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Удалить переменную организации</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-variable-get">
+<h2><code>gv variable get</code></h2>
+<p>Прочитать значение переменной</p>
+<pre><code>gv variable get &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Организация, из которой читать</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-variable-list">
+<h2><code>gv variable list</code></h2>
+<p>Список переменных</p>
+<pre><code>gv variable list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько переменных показать</td></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Переменные этой организации</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-variable-set">
+<h2><code>gv variable set</code></h2>
+<p>Записать переменную</p>
+<p>Создать или обновить переменную.</p>
+<p>Значение берётся из --body, а если флага нет — из стандартного ввода. Так же устроен gh variable set.</p>
+<pre><code>gv variable set &lt;name&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-b, --body &lt;string&gt;</code></td><td>Значение переменной</td></tr>
+<tr><td><code>-o, --org &lt;string&gt;</code></td><td>Записать переменную организации</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv variable set MYVARIABLE --body &#34;$ENV_VALUE&#34;</code></pre>
+</div>
+
+<div class="cmd" id="gv-version">
+<h2><code>gv version</code></h2>
+<p>Напечатать версию gv</p>
+<pre><code>gv version [flags]</code></pre>
+</div>
+
+<div class="cmd" id="gv-workflow">
+<h2><code>gv workflow</code></h2>
+<p>Workflow</p>
+<pre><code>gv workflow &lt;command&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-R, --repo &lt;OWNER/REPO&gt;</code></td><td>Репозиторий в виде ВЛАДЕЛЕЦ/ИМЯ</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-workflow-list">
+<h2><code>gv workflow list</code></h2>
+<p>Список workflow</p>
+<pre><code>gv workflow list [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-L, --limit &lt;int&gt;</code></td><td>Сколько workflow показать</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<div class="cmd" id="gv-workflow-run">
+<h2><code>gv workflow run</code></h2>
+<p>Запустить workflow через workflow_dispatch</p>
+<p>Запустить workflow, у которого объявлен workflow_dispatch.</p>
+<p>Входы передаются парами -f ключ=значение. --ref выбирает ветку, --tag — тег. В API это два разных параметра.</p>
+<pre><code>gv workflow run &lt;workflow&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-f, --raw-field &lt;key=value&gt;</code></td><td>Вход workflow в виде ключ=значение</td></tr>
+<tr><td><code>-r, --ref &lt;string&gt;</code></td><td>Ветка запуска, либо тег, если задан --tag</td></tr>
+<tr><td><code>--tag</code></td><td>Считать --ref тегом</td></tr>
+</table>
+<h3>Примеры</h3>
+<pre><code>$ gv workflow run ci.yaml --ref main -f name=scully</code></pre>
+</div>
+
+<div class="cmd" id="gv-workflow-view">
+<h2><code>gv workflow view</code></h2>
+<p>Показать workflow</p>
+<pre><code>gv workflow view &lt;workflow&gt; [flags]</code></pre>
+<h3>Флаги</h3>
+<table>
+<tr><th>Флаг</th><th>Описание</th></tr>
+<tr><td><code>-q, --jq &lt;expression&gt;</code></td><td>Отфильтровать JSON выражением jq</td></tr>
+<tr><td><code>--json</code></td><td>Вывести JSON</td></tr>
+<tr><td><code>-t, --template &lt;template&gt;</code></td><td>Отформатировать JSON шаблоном Go</td></tr>
+</table>
+</div>
+
+<footer>gv — консольный клиент GitVerse. Лицензия MIT.</footer>
+</div>
