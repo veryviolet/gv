@@ -54,8 +54,16 @@ type page struct {
 	title       string
 	description string
 	body        string
+	lang        string
+	alternates  []alt
 	// jsonLD is optional structured data for search engines.
 	jsonLD string
+}
+
+// alt is an hreflang alternate of the same document.
+type alt struct {
+	lang string
+	file string
 }
 
 // writePage wraps body in the shared HTML skeleton.
@@ -68,13 +76,23 @@ func writePage(outDir string, p page) error {
 		canonical += p.file
 	}
 
+	lang := p.lang
+	if lang == "" {
+		lang = "ru"
+	}
+
 	var b strings.Builder
-	b.WriteString("<!doctype html>\n<html lang=\"ru\">\n<meta charset=\"utf-8\">\n")
+	fmt.Fprintf(&b, "<!doctype html>\n<html lang=\"%s\">\n<meta charset=\"utf-8\">\n", html.EscapeString(lang))
 	fmt.Fprintf(&b, "<title>%s</title>\n", html.EscapeString(p.title))
 	b.WriteString("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
 	fmt.Fprintf(&b, "<meta name=\"description\" content=\"%s\">\n", html.EscapeString(p.description))
 	b.WriteString("<meta name=\"robots\" content=\"index, follow\">\n")
 	fmt.Fprintf(&b, "<link rel=\"canonical\" href=\"%s\">\n", html.EscapeString(canonical))
+	for _, a := range p.alternates {
+		href := siteBaseURL + "/" + a.file
+		fmt.Fprintf(&b, "<link rel=\"alternate\" hreflang=\"%s\" href=\"%s\">\n", html.EscapeString(a.lang), html.EscapeString(href))
+	}
+	fmt.Fprintf(&b, "<link rel=\"alternate\" type=\"text/plain\" href=\"%s/llms.txt\" title=\"llms.txt\">\n", siteBaseURL)
 
 	// Open Graph, so links shared in chats and posts render with a title and
 	// a summary instead of a bare URL.
@@ -115,6 +133,7 @@ func softwareJSONLD(version string) string {
   "description": "Консольный клиент GitVerse по образцу gh: репозитории, pull request'ы, задачи, релизы, пакеты и контейнеры.",
   "url": %q,
   "codeRepository": "https://gitverse.ru/veryviolet/gv",
+  "sameAs": ["https://github.com/veryviolet/gv", "https://gitverse.ru/veryviolet/gv"],
   "programmingLanguage": "Go",
   "license": "https://opensource.org/licenses/MIT",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"}
@@ -140,13 +159,23 @@ func generateSite(root *cobra.Command, outDir, version string) error {
 			file:        "commands.html",
 			title:       "gv command reference — GitVerse CLI",
 			description: "Full English command reference for gv: auth, repo, pr, issue, release, package and api.",
-			body:        mustCommandsPage(root, "en"),
+			lang:        "en",
+			alternates: []alt{
+				{lang: "en", file: "commands.html"},
+				{lang: "ru", file: "commands.ru.html"},
+			},
+			body: mustCommandsPage(root, "en"),
 		},
 		{
 			file:        "commands.ru.html",
 			title:       "Справочник команд gv — GitVerse CLI",
 			description: "Полный русский справочник команд gv: auth, repo, pr, issue, release, package и api.",
-			body:        mustCommandsPage(root, "ru"),
+			lang:        "ru",
+			alternates: []alt{
+				{lang: "ru", file: "commands.ru.html"},
+				{lang: "en", file: "commands.html"},
+			},
+			body: mustCommandsPage(root, "ru"),
 		},
 	}
 
@@ -155,7 +184,46 @@ func generateSite(root *cobra.Command, outDir, version string) error {
 			return err
 		}
 	}
+	if err := writeReference(root, outDir); err != nil {
+		return err
+	}
+	if err := writeLLMsTxt(outDir); err != nil {
+		return err
+	}
+	if err := writeRobots(outDir); err != nil {
+		return err
+	}
 	return writeSitemap(outDir, pages)
+}
+
+// writeLLMsTxt is the plain-text index agents fetch before reading HTML.
+// https://llmstxt.org puts it at /llms.txt of the site the project publishes.
+func writeLLMsTxt(outDir string) error {
+	text := `# gv
+
+> Консольный клиент GitVerse, аналог gh. Справка в программе английская и совпадает с английским справочником.
+
+## Справочники
+
+- [Команды на русском](%[1]s/commands.ru.md): полное описание команд, флагов и примеров
+- [Commands in English](%[1]s/commands.md): the same reference ` + "`gv <command> --help`" + ` prints
+- [Установка](%[1]s/): apt, dnf, apk и go install
+
+## Репозиторий
+
+- [gitverse.ru/veryviolet/gv](https://gitverse.ru/veryviolet/gv)
+- [github.com/veryviolet/gv](https://github.com/veryviolet/gv)
+`
+	body := fmt.Sprintf(text, siteBaseURL)
+	return os.WriteFile(filepath.Join(outDir, "llms.txt"), []byte(body), 0o644)
+}
+
+// writeRobots points crawlers that start at this project site at the sitemap.
+// A host-wide robots.txt would have to live at veryviolet.gitverse.site/robots.txt,
+// which this project site does not own.
+func writeRobots(outDir string) error {
+	text := "User-agent: *\nAllow: /\n\nSitemap: " + siteBaseURL + "/sitemap.xml\n"
+	return os.WriteFile(filepath.Join(outDir, "robots.txt"), []byte(text), 0o644)
 }
 
 // writeSitemap lists the pages for search engines. The file can be submitted
@@ -178,6 +246,10 @@ func writeSitemap(outDir string, pages []page) error {
 		}
 		fmt.Fprintf(&b, "  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>%s</priority></url>\n",
 			html.EscapeString(loc), today, priority)
+	}
+	for _, extra := range []string{"commands.md", "commands.ru.md", "llms.txt"} {
+		fmt.Fprintf(&b, "  <url><loc>%s/%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>\n",
+			siteBaseURL, extra, today)
 	}
 	b.WriteString("</urlset>\n")
 

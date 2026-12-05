@@ -2,9 +2,15 @@
 
 gv is the GitVerse command-line client. Help printed by the binary is English.
 
-Read the full reference before guessing a flag or a subcommand:
+Public copies, for an agent that has not cloned the repo:
 
-- English, same text as `gv <command> --help`: [docs/commands.md](docs/commands.md)
+- <https://veryviolet.gitverse.site/gv/llms.txt>
+- English reference: <https://veryviolet.gitverse.site/gv/commands.md>
+- Russian reference: <https://veryviolet.gitverse.site/gv/commands.ru.md>
+
+In this checkout, the same text is:
+
+- English, same as `gv <command> --help`: [docs/commands.md](docs/commands.md)
 - Russian: [docs/commands.ru.md](docs/commands.ru.md)
 
 Live help, when a checkout can run the binary:
