@@ -240,15 +240,22 @@ func TestPaginationDoesNotSendTokenOffHost(t *testing.T) {
 	defer other.Close()
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("page") == "2" {
+			w.Write([]byte(`[]`))
+			return
+		}
 		w.Header().Set("Link", `<`+other.URL+`/next>; rel="next"`)
 		w.Write([]byte(`[{}]`))
 	}))
 	defer srv.Close()
 
 	c := newTestClient(t, srv)
-	_, err := ListAll[map[string]any](context.Background(), c, "/items?per_page=1", 0)
-	if err == nil {
-		t.Fatal("expected refusal to follow a foreign Link")
+	items, err := ListAll[map[string]any](context.Background(), c, "/items?per_page=1", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 {
+		t.Fatalf("got %d items, want the first page only", len(items))
 	}
 	if otherHits.Load() != 0 {
 		t.Fatalf("foreign server was contacted %d times", otherHits.Load())

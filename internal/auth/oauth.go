@@ -17,7 +17,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -211,11 +213,17 @@ func postToken(ctx context.Context, host string, form url.Values) (Token, error)
 	return tok, nil
 }
 
+// callbackHold is how long the success page stays up after the code arrives.
+// Closing the socket immediately makes the browser show "connection refused"
+// even though the code was already received.
+var callbackHold = 2 * time.Second
+
 // Callback is a loopback server that is already listening.
 type Callback struct {
 	done chan callbackResult
 	srv  *http.Server
 	ln   net.Listener
+	once sync.Once
 }
 
 type callbackResult struct {
@@ -248,30 +256,57 @@ func ListenCallback(wantState string) (*Callback, error) {
 				msg = msg + ": " + desc
 			}
 			http.Error(w, msg, http.StatusBadRequest)
-			cb.done <- callbackResult{err: fmt.Errorf("%s", msg)}
+			cb.deliver(callbackResult{err: fmt.Errorf("%s", msg)})
 			return
 		}
 		code := q.Get("code")
 		if code == "" {
 			http.Error(w, "missing code", http.StatusBadRequest)
-			cb.done <- callbackResult{err: fmt.Errorf("the callback did not include a code")}
+			cb.deliver(callbackResult{err: fmt.Errorf("the callback did not include a code")})
 			return
 		}
+		body := []byte(successPage)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprint(w, successPage)
-		cb.done <- callbackResult{code: code}
+		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		cb.deliver(callbackResult{code: code})
 	})}
 	go cb.srv.Serve(ln)
 	return cb, nil
 }
 
-// Wait blocks until a matching callback arrives or ctx ends.
+// deliver records the first matching result. Later hits still get the page.
+func (c *Callback) deliver(r callbackResult) {
+	c.once.Do(func() { c.done <- r })
+}
+
+// Wait blocks until a matching callback arrives or ctx ends. After a success
+// it keeps the page available briefly so the browser can render it.
 func (c *Callback) Wait(ctx context.Context) (string, error) {
-	defer c.srv.Close()
+	defer c.shutdown()
 	select {
 	case <-ctx.Done():
 		return "", ctx.Err()
 	case r := <-c.done:
-		return r.code, r.err
+		if r.err != nil {
+			return "", r.err
+		}
+		timer := time.NewTimer(callbackHold)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+		}
+		return r.code, nil
 	}
+}
+
+func (c *Callback) shutdown() {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	_ = c.srv.Shutdown(ctx)
 }

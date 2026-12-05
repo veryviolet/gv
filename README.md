@@ -60,13 +60,13 @@ man-страницы и автодополнения для bash, zsh и fish.
 
 ```bash
 # Debian, Ubuntu, Astra — .deb выложен сжатым, см. примечание ниже
-gunzip -c gitverse-cli_0.4.1-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
+gunzip -c gitverse-cli_0.4.2-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
 
 # Fedora, RHEL, Alma, Rocky, РЕД ОС
-gunzip -c gitverse-cli-0.4.1-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
+gunzip -c gitverse-cli-0.4.2-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
 
 # Alpine
-sudo apk add --allow-untrusted gitverse-cli_0.4.1-r1_x86_64.apk
+sudo apk add --allow-untrusted gitverse-cli_0.4.2-r1_x86_64.apk
 ```
 
 > **Почему `.deb.gz`, а не `.deb`.** GitVerse проверяет содержимое файла,
@@ -79,8 +79,8 @@ sudo apk add --allow-untrusted gitverse-cli_0.4.1-r1_x86_64.apk
 Для остальных систем — архив с бинарником, man-страницами и автодополнениями:
 
 ```bash
-tar xzf gv_0.4.1_linux_amd64.tar.gz
-sudo install -m755 gv_0.4.1_linux_amd64/bin/gv /usr/local/bin/gv
+tar xzf gv_0.4.2_linux_amd64.tar.gz
+sudo install -m755 gv_0.4.2_linux_amd64/bin/gv /usr/local/bin/gv
 ```
 
 Контрольные суммы всех артефактов — в `SHA256SUMS.gz` рядом с ними.
@@ -262,6 +262,18 @@ gv package delete gv --version 42     # удалить одну версию
   1.13. На обеих организациях, `16tech` и `guardora-ai`, все проверенные
   варианты запроса вернули `400 VALIDATION_ERROR`. По ответу сервера
   определить источник ошибки не удалось.
+- `GET /repos/{owner}/{repo}/tags` нет в спецификации 1.13. На
+  `guardora-ai/lattice-inference-product` и на `veryviolet/gv` ответ один:
+  HTTP 400 `VALIDATION_ERROR` / `Invalid request`, без имени поля. Теги
+  читаются через `GET /repos/{owner}/{repo}/git/matching-refs/tags`.
+  `gv api` отдаёт тело сервера как есть.
+- Первый запрос `GET /repos/{owner}/{repo}/releases` у репозитория без выпусков
+  отвечает HTTP 404 с `error.code` ровно `REPO_NOT_FOUND`. Так ответил
+  `guardora-ai/lattice-inference-product`, хотя `GET` самого репозитория дал 200.
+  `gv release list` показывает пустой список только для этой пары ответов.
+  Успешный запрос репозитория сам по себе не значит, что выпусков нет.
+  Ошибка второй и дальнейших страниц доходит до команды. Если репозитория нет,
+  остаётся 404.
 - `gv group invitation list` показывает приглашения, адресованные вам.
   `list --group <id>` — исходящие приглашения группы. `accept` и `decline`
   отвечают на своё приглашение, `cancel` отзывает исходящее.
@@ -270,7 +282,7 @@ gv package delete gv --version 42     # удалить одну версию
   id колонки.
 - `gv auth login` открывает браузер через PKCE. Публичный client id приложения
   `gv` вшит в программу, секрет клиента не передаётся. Redirect ровно
-  `http://127.0.0.1:53682/callback`. Установленные пакеты — версии 0.4.1, 0.3.2 и 0.3.1.
+  `http://127.0.0.1:53682/callback`. Установленные пакеты — версии 0.4.2, 0.4.1, 0.3.2 и 0.3.1.
 - `gv issue edit --label/--assignee` **заменяют** списки целиком, потому что API принимает
   списки, а не дельты.
 - `gv issue list` по умолчанию отфильтровывает pull request'ы: как и в GitHub, они приходят

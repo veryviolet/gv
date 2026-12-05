@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -82,6 +83,108 @@ func TestListAllIncrementsPageWithoutLinkHeader(t *testing.T) {
 	}
 	if repos[len(repos)-1].Name != "last" {
 		t.Errorf("last repository = %q, want last", repos[len(repos)-1].Name)
+	}
+}
+
+func TestListAllSkipsOffHostLinkAndReadsTheNextPage(t *testing.T) {
+	var pages []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page := r.URL.Query().Get("page")
+		if page == "" {
+			page = "1"
+		}
+		pages = append(pages, page)
+		if page == "1" {
+			w.Header().Set("Link", `<https://gitverse.ru/public/api/orgs/acme/repos?page=2>; rel="next"`)
+			items := make([]string, DefaultPerPage)
+			for i := range items {
+				items[i] = fmt.Sprintf(`{"name":"repo-%d"}`, i)
+			}
+			fmt.Fprintf(w, "[%s]", join(items, ","))
+			return
+		}
+		fmt.Fprint(w, `[{"name":"tail"}]`)
+	}))
+	defer srv.Close()
+
+	repos, err := ListAll[Repository](context.Background(), newTestClient(t, srv), "/orgs/acme/repos", DefaultPerPage+1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repos) != DefaultPerPage+1 || repos[len(repos)-1].Name != "tail" {
+		t.Fatalf("got %d repos, last %q", len(repos), repos[len(repos)-1].Name)
+	}
+	if len(pages) != 2 || pages[1] != "2" {
+		t.Fatalf("pages %v", pages)
+	}
+}
+
+func TestListAllFollowsOffHostLinkWhenTheFirstPageIsShort(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("page") == "2" {
+			fmt.Fprint(w, `[{"name":"tail"}]`)
+			return
+		}
+		w.Header().Set("Link", `<https://gitverse.ru/public/api/orgs/acme/repos?page=2>; rel="next"`)
+		fmt.Fprint(w, `[{"name":"only"}]`)
+	}))
+	defer srv.Close()
+
+	repos, err := ListAll[Repository](context.Background(), newTestClient(t, srv), "/orgs/acme/repos", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repos) != 2 || repos[1].Name != "tail" {
+		t.Fatalf("got %+v", repos)
+	}
+}
+
+func TestListAllFollowsRelativeNextLink(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("cursor") == "abc" {
+			got = r.URL.RawQuery
+			fmt.Fprint(w, `[{"name":"tail"}]`)
+			return
+		}
+		w.Header().Set("Link", `<?cursor=abc>; rel="next"`)
+		fmt.Fprint(w, `[{"name":"only"}]`)
+	}))
+	defer srv.Close()
+
+	repos, err := ListAll[Repository](context.Background(), newTestClient(t, srv), "/orgs/acme/repos", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repos) != 2 || got == "" || strings.Contains(got, "page=") {
+		t.Fatalf("repos %d query %q", len(repos), got)
+	}
+}
+
+func TestListAllResolvesRelativeNextAgainstTheRedirectedURL(t *testing.T) {
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/orgs/acme/repos" && r.URL.RawQuery == "":
+			http.Redirect(w, r, srv.URL+"/orgs/acme/repos/final", http.StatusTemporaryRedirect)
+		case r.URL.Path == "/orgs/acme/repos/final" && r.URL.Query().Get("cursor") == "":
+			w.Header().Set("Link", `<?cursor=abc>; rel="next"`)
+			fmt.Fprint(w, `[{"name":"only"}]`)
+		case r.URL.Path == "/orgs/acme/repos/final" && r.URL.Query().Get("cursor") == "abc":
+			fmt.Fprint(w, `[{"name":"tail"}]`)
+		default:
+			t.Errorf("unexpected %s?%s", r.URL.Path, r.URL.RawQuery)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	repos, err := ListAll[Repository](context.Background(), newTestClient(t, srv), "/orgs/acme/repos", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repos) != 2 || repos[1].Name != "tail" {
+		t.Fatalf("got %d, last %q", len(repos), repos[len(repos)-1].Name)
 	}
 }
 

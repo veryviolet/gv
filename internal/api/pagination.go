@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
 // DefaultPerPage is the page size gv asks for when paginating.
@@ -34,12 +35,41 @@ func ParseLinkHeader(header string) map[string]string {
 // the header is used when present and otherwise the page number is incremented
 // for as long as the server keeps returning full pages.
 func nextPageURL(resp *http.Response, requestURL string, items, perPage int) string {
-	if next, ok := ParseLinkHeader(resp.Header.Get("Link"))["next"]; ok && next != "" {
-		return next
+	raw, hasNext := ParseLinkHeader(resp.Header.Get("Link"))["next"]
+	if hasNext && raw != "" {
+		if abs := resolveLink(raw, requestURL); abs != "" && sameLinkHost(abs, requestURL) {
+			return abs
+		}
+		// The server says another page exists, but the URL is not on this
+		// API host (GitVerse uses https://gitverse.ru/public/api/...). A short
+		// page must not hide that tail. Ask for the next page on the URL we
+		// already called, with the same filters.
+		if perPage > 0 {
+			return incrementPage(requestURL, perPage)
+		}
 	}
 	if perPage <= 0 || items < perPage {
 		return ""
 	}
+	return incrementPage(requestURL, perPage)
+}
+
+func resolveLink(ref, base string) string {
+	u, err := url.Parse(ref)
+	if err != nil {
+		return ""
+	}
+	if u.IsAbs() {
+		return u.String()
+	}
+	b, err := url.Parse(base)
+	if err != nil {
+		return ""
+	}
+	return b.ResolveReference(u).String()
+}
+
+func incrementPage(requestURL string, perPage int) string {
 	u, err := url.Parse(requestURL)
 	if err != nil {
 		return ""
@@ -60,6 +90,18 @@ func nextPageURL(resp *http.Response, requestURL string, items, perPage int) str
 	}
 	u.RawQuery = q.Encode()
 	return u.String()
+}
+
+// sameLinkHost reports whether a Link URL is on the host we just called.
+// GitVerse points "next" at https://gitverse.ru/public/api/..., which is not
+// the API host. Following it would send the token off-origin.
+func sameLinkHost(next, current string) bool {
+	a, err1 := url.Parse(next)
+	b, err2 := url.Parse(current)
+	if err1 != nil || err2 != nil || a.Host == "" || b.Host == "" {
+		return false
+	}
+	return strings.EqualFold(a.Scheme, b.Scheme) && strings.EqualFold(a.Host, b.Host)
 }
 
 // countJSONItems reports how many elements a JSON array holds. A non-array
@@ -134,7 +176,13 @@ func (c *Client) Paginate(ctx context.Context, method, path string, limit int, f
 		if limit > 0 && fetched >= limit {
 			return nil
 		}
-		next = nextPageURL(resp, req.URL.String(), items, perPage)
+		// After a same-origin redirect, resp.Request is the final request.
+		// A relative next link must stay on that path, not the path we first asked for.
+		pageURL := req.URL.String()
+		if resp.Request != nil && resp.Request.URL != nil {
+			pageURL = resp.Request.URL.String()
+		}
+		next = nextPageURL(resp, pageURL, items, perPage)
 	}
 	return nil
 }

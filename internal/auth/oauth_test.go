@@ -114,6 +114,8 @@ func TestBuiltInClientOmitsSecretOnExchangeAndRefresh(t *testing.T) {
 }
 
 func TestListenCallbackIgnoresForeignState(t *testing.T) {
+	callbackHold = 200 * time.Millisecond
+	t.Cleanup(func() { callbackHold = 2 * time.Second })
 	cb, err := ListenCallback("expected")
 	if err != nil {
 		t.Skipf("callback port is busy: %v", err)
@@ -162,5 +164,48 @@ func TestListenCallbackIgnoresForeignState(t *testing.T) {
 		t.Fatal(err)
 	case <-ctx.Done():
 		t.Fatal("timed out waiting for the matching callback")
+	}
+}
+
+func TestSuccessPageStaysReachableAfterTheCodeArrives(t *testing.T) {
+	callbackHold = time.Second
+	t.Cleanup(func() { callbackHold = 2 * time.Second })
+	cb, err := ListenCallback("expected")
+	if err != nil {
+		t.Skipf("callback port is busy: %v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		_, _ = cb.Wait(ctx)
+		close(done)
+	}()
+
+	first, err := http.Get(CallbackURL + "?code=good&state=expected")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.Body.Close()
+	if first.StatusCode != http.StatusOK {
+		t.Fatalf("first status %d", first.StatusCode)
+	}
+
+	second, err := http.Get(CallbackURL + "?code=again&state=expected")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(second.Body)
+	second.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second.StatusCode != http.StatusOK || !strings.Contains(string(body), "<h1>Вход выполнен</h1>") {
+		t.Fatalf("page was gone after the code arrived: %d\n%s", second.StatusCode, body)
+	}
+	select {
+	case <-done:
+	case <-ctx.Done():
+		t.Fatal("callback server did not finish")
 	}
 }

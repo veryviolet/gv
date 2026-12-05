@@ -17,8 +17,54 @@ import (
 )
 
 // ListReleases lists releases, newest first as returned by the API.
+//
+// The first request for a repository with no releases answers 404 with
+// error.code REPO_NOT_FOUND, the same text as a missing repository. Only that
+// first response, and only when the repository itself exists, becomes an
+// empty list. A failure on a later page stays an error.
 func ListReleases(ctx context.Context, c *Client, repo gvrepo.Interface, limit int) ([]Release, error) {
-	return ListAll[Release](ctx, c, repoPath(repo, "releases"), limit)
+	var out []Release
+	pages := 0
+	err := c.Paginate(ctx, http.MethodGet, repoPath(repo, "releases"), limit, func(body []byte, _ *http.Response) (bool, error) {
+		pages++
+		var page []Release
+		if err := json.Unmarshal(body, &page); err != nil {
+			return false, err
+		}
+		out = append(out, page...)
+		if limit > 0 && len(out) >= limit {
+			out = out[:limit]
+			return false, nil
+		}
+		return true, nil
+	})
+	if err != nil {
+		if pages == 0 && exactErrorCode(err) == "REPO_NOT_FOUND" {
+			if _, repoErr := GetRepository(ctx, c, repo); repoErr == nil {
+				return []Release{}, nil
+			}
+		}
+		return nil, err
+	}
+	return out, nil
+}
+
+// exactErrorCode returns the JSON field error.code. A mention of the same
+// text inside the message does not count.
+func exactErrorCode(err error) string {
+	he, ok := err.(*HTTPError)
+	if !ok || he.StatusCode != http.StatusNotFound {
+		return ""
+	}
+	var nested struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(he.Body, &nested) != nil {
+		return ""
+	}
+	return nested.Error.Code
 }
 
 // GetRelease fetches a release by its numeric id.
