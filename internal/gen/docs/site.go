@@ -241,9 +241,9 @@ sudo apk add --allow-untrusted gitverse-cli_%[1]s-r1_x86_64.apk</code></pre>
 <h2>Авторизация</h2>
 <p><code>gv auth login</code> открывает браузер. На странице входа GitVerse используется GigaID.
 Device flow платформа не даёт, поэтому это Authorization Code с PKCE.
-Публичное OAuth-приложение должно зарегистрировать redirect
-<code>http://127.0.0.1:53682/callback</code>, а его client id передаётся так:</p>
-<pre><code>gv auth login --client-id &lt;uuid&gt;</code></pre>
+Публичный client id приложения <code>gv</code> вшит в программу, секрет клиента не передаётся.
+Redirect приложения ровно <code>http://127.0.0.1:53682/callback</code>.</p>
+<pre><code>gv auth login</code></pre>
 <p>В CI токен читается из файла: <code>gv auth login --with-token &lt; token.txt</code>.
 Создать его можно на странице <a href="https://gitverse.ru/settings/tokens">настроек</a>.</p>
 <p>Токен хранится в <code>~/.config/gv/hosts.yml</code> с правами <code>0600</code>. Переменные
