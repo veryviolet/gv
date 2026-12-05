@@ -91,7 +91,7 @@ func NewCmdView(f *cmdutil.Factory) *cobra.Command {
 			if len(p.Columns) > 0 {
 				fmt.Fprintln(ios.Out, "columns:")
 				for _, col := range p.Columns {
-					fmt.Fprintf(ios.Out, "  %s\n", col.Title)
+					fmt.Fprintf(ios.Out, "  %d\t%s\n", col.ID, col.Title)
 				}
 			}
 			return nil
@@ -209,9 +209,6 @@ func NewCmdDelete(f *cmdutil.Factory) *cobra.Command {
 		Short: "Delete a project",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if !yes && !f.IOStreams.CanPrompt() {
-				return cmdutil.FlagErrorf("--yes is required when not running interactively")
-			}
 			id, err := parseID(args[0])
 			if err != nil {
 				return err
@@ -222,6 +219,9 @@ func NewCmdDelete(f *cmdutil.Factory) *cobra.Command {
 			}
 			client, err := f.HTTPClient()
 			if err != nil {
+				return err
+			}
+			if err := cmdutil.ConfirmExact(f.IOStreams, yes, fmt.Sprintf("project %d", id), args[0]); err != nil {
 				return err
 			}
 			if err := api.DeleteProject(cmd.Context(), client, repo, id); err != nil {

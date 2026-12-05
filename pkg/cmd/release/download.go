@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path"
-	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -71,10 +70,12 @@ matched against the file name. Repeat the flag to keep more than one pattern.`,
 			}
 			for _, a := range assets {
 				name := a.Name
-				dest := filepath.Join(dir, name)
+				dest, err := cmdutil.SafeDest(dir, name)
+				if err != nil {
+					return err
+				}
 				if output != "" {
 					dest = output
-					name = filepath.Base(output)
 				}
 				if err := writeDownload(dest, clobber, func(w *os.File) error {
 					return api.DownloadReleaseAsset(cmd.Context(), client, repo, rel.TagName, a.Name, w)
@@ -94,20 +95,19 @@ matched against the file name. Repeat the flag to keep more than one pattern.`,
 }
 
 func writeDownload(dest string, clobber bool, copy func(*os.File) error) error {
-	flag := os.O_CREATE | os.O_WRONLY
-	if clobber {
-		flag |= os.O_TRUNC
-	} else {
-		flag |= os.O_EXCL
-	}
-	file, err := os.OpenFile(dest, flag, 0o644)
+	file, partial, err := cmdutil.CreatePartial(dest, clobber)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
 	if err := copy(file); err != nil {
-		_ = os.Remove(dest)
+		file.Close()
+		_ = os.Remove(partial)
 		return err
 	}
-	return nil
+	if err := file.Close(); err != nil {
+		_ = os.Remove(partial)
+		return err
+	}
+	return cmdutil.FinishPartial(partial, dest, clobber)
 }

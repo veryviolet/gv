@@ -48,7 +48,10 @@ func registryClient(f *cmdutil.Factory) (*api.RegistryClient, string, error) {
 		return nil, "", err
 	}
 	host := f.Host()
-	token, _ := cfg.Token(host)
+	token, err := cmdutil.ActiveToken(cfg, host)
+	if err != nil {
+		return nil, "", err
+	}
 	if token == "" {
 		return nil, "", cmdutil.NewAuthError(errNoToken{host})
 	}

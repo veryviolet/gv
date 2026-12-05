@@ -3,11 +3,11 @@ package browser
 
 import (
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"runtime"
 	"strings"
+	"time"
 )
 
 // Browser opens URLs.
@@ -17,20 +17,19 @@ type Browser interface {
 
 type systemBrowser struct {
 	launcher string
-	stdout   io.Writer
-	stderr   io.Writer
 }
 
 // New returns a Browser honouring $GV_BROWSER, then $BROWSER, then the
-// platform default.
-func New(launcher string, stdout, stderr io.Writer) Browser {
+// platform default. The launcher's own output is discarded: xdg-open and
+// the browser print session noise that does not belong in the login.
+func New(launcher string) Browser {
 	if launcher == "" {
 		launcher = os.Getenv("GV_BROWSER")
 	}
 	if launcher == "" {
 		launcher = os.Getenv("BROWSER")
 	}
-	return &systemBrowser{launcher: launcher, stdout: stdout, stderr: stderr}
+	return &systemBrowser{launcher: launcher}
 }
 
 func (b *systemBrowser) Browse(url string) error {
@@ -38,9 +37,35 @@ func (b *systemBrowser) Browse(url string) error {
 	if err != nil {
 		return err
 	}
-	cmd.Stdout = b.stdout
-	cmd.Stderr = b.stderr
-	return cmd.Run()
+	// The browser writes driver noise (MESA, pci id) to the stderr it
+	// inherits. Give it the null device and no controlling terminal.
+	null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0)
+	if err != nil {
+		return err
+	}
+	defer null.Close()
+	cmd.Stdin = null
+	cmd.Stdout = null
+	cmd.Stderr = null
+	detach(cmd)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	// A launcher such as GV_BROWSER=firefox can stay open for the whole
+	// session. Waiting for it would hold login until that window closes,
+	// which is after the callback has already arrived. Return once the
+	// process has either exited or stayed up long enough to be the browser.
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		if err != nil {
+			return fmt.Errorf("could not open browser: %w", err)
+		}
+		return nil
+	case <-time.After(300 * time.Millisecond):
+		return nil
+	}
 }
 
 func (b *systemBrowser) command(url string) (*exec.Cmd, error) {

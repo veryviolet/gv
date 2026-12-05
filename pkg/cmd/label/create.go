@@ -48,6 +48,9 @@ fixed palette so the command matches gh, which does not require a color.
 				if description != "" {
 					in.Description = api.Ptr(description)
 				}
+				if exclusive {
+					in.Exclusive = api.Ptr(true)
+				}
 				if _, err := api.UpdateLabel(cmd.Context(), client, repo, name, in); err != nil {
 					if !api.IsNotFound(err) {
 						return err

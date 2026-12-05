@@ -3,7 +3,6 @@ package run
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -233,7 +232,7 @@ Without a run id, artifacts from the whole repository are considered.
 			if err != nil {
 				return err
 			}
-			artifacts, err := api.ListArtifacts(cmd.Context(), client, repo, 100)
+			artifacts, err := api.ListArtifacts(cmd.Context(), client, repo, 0)
 			if err != nil {
 				return err
 			}
@@ -251,25 +250,30 @@ Without a run id, artifacts from the whole repository are considered.
 				if name != "" && a.Name != name {
 					continue
 				}
-				if runID != 0 && a.WorkflowRun.ID != 0 && a.WorkflowRun.ID != runID {
+				if runID != 0 && a.WorkflowRun.ID != runID {
 					continue
 				}
-				dest := filepath.Join(dir, a.Name+".zip")
-				flag := os.O_CREATE | os.O_WRONLY
-				if clobber {
-					flag |= os.O_TRUNC
-				} else {
-					flag |= os.O_EXCL
+				dest, err := cmdutil.SafeDest(dir, a.Name+".zip")
+				if err != nil {
+					return err
 				}
-				file, err := os.OpenFile(dest, flag, 0o644)
+				file, partial, err := cmdutil.CreatePartial(dest, clobber)
 				if err != nil {
 					return err
 				}
 				err = api.DownloadArtifact(cmd.Context(), client, repo, a.ID, file)
-				file.Close()
+				closeErr := file.Close()
 				if err != nil {
-					_ = os.Remove(dest)
+					_ = os.Remove(partial)
 					return fmt.Errorf("downloading %s: %w", a.Name, err)
+				}
+				if closeErr != nil {
+					_ = os.Remove(partial)
+					return closeErr
+				}
+				if err := cmdutil.FinishPartial(partial, dest, clobber); err != nil {
+					_ = os.Remove(partial)
+					return err
 				}
 				fmt.Fprintf(f.IOStreams.ErrOut, "%s %s\n", f.IOStreams.ColorScheme().SuccessIcon(), dest)
 				n++

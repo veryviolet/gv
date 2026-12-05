@@ -55,8 +55,10 @@ func newHTTPError(resp *http.Response, body []byte) *HTTPError {
 		Body:       body,
 	}
 	if resp.Request != nil && resp.Request.URL != nil {
-		e.RequestURL = resp.Request.URL.String()
+		e.RequestURL = RedactURL(resp.Request.URL.String())
 	}
+	body = RedactBody(body)
+	e.Body = body
 
 	// GitVerse wraps validation failures in {"error": {...}}, while other
 	// responses put the text at the top level; accept both shapes.
@@ -68,7 +70,7 @@ func newHTTPError(resp *http.Response, body []byte) *HTTPError {
 		} `json:"error"`
 	}
 	if json.Unmarshal(body, &nested) == nil && nested.Error.Message != "" {
-		e.Message = nested.Error.Message
+		e.Message = RedactText(nested.Error.Message)
 		if nested.Error.Code != "" {
 			e.Message = nested.Error.Code + ": " + e.Message
 		}
@@ -89,16 +91,16 @@ func newHTTPError(resp *http.Response, body []byte) *HTTPError {
 	if json.Unmarshal(body, &envelope) == nil {
 		switch {
 		case envelope.Message != "":
-			e.Message = envelope.Message
+			e.Message = RedactText(envelope.Message)
 		case envelope.Error != "":
-			e.Message = envelope.Error
+			e.Message = RedactText(envelope.Error)
 		case envelope.Detail != "":
-			e.Message = envelope.Detail
+			e.Message = RedactText(envelope.Detail)
 		}
 		for _, item := range envelope.Errors {
 			switch {
 			case item.Message != "":
-				e.Errors = append(e.Errors, item.Message)
+				e.Errors = append(e.Errors, RedactText(item.Message))
 			case item.Field != "" && item.Code != "":
 				e.Errors = append(e.Errors, fmt.Sprintf("%s.%s: %s", item.Resource, item.Field, item.Code))
 			}
@@ -110,7 +112,7 @@ func newHTTPError(resp *http.Response, body []byte) *HTTPError {
 		// itself when it is short enough to be useful on one line.
 		text := strings.TrimSpace(string(body))
 		if text != "" && len(text) <= 200 && !strings.HasPrefix(text, "{") && !strings.HasPrefix(text, "<") {
-			e.Message = text
+			e.Message = RedactText(text)
 		}
 	}
 	return e

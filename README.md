@@ -60,13 +60,13 @@ man-страницы и автодополнения для bash, zsh и fish.
 
 ```bash
 # Debian, Ubuntu, Astra — .deb выложен сжатым, см. примечание ниже
-gunzip -c gitverse-cli_0.4.0-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
+gunzip -c gitverse-cli_0.4.1-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
 
 # Fedora, RHEL, Alma, Rocky, РЕД ОС
-gunzip -c gitverse-cli-0.4.0-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
+gunzip -c gitverse-cli-0.4.1-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
 
 # Alpine
-sudo apk add --allow-untrusted gitverse-cli_0.4.0-r1_x86_64.apk
+sudo apk add --allow-untrusted gitverse-cli_0.4.1-r1_x86_64.apk
 ```
 
 > **Почему `.deb.gz`, а не `.deb`.** GitVerse проверяет содержимое файла,
@@ -79,8 +79,8 @@ sudo apk add --allow-untrusted gitverse-cli_0.4.0-r1_x86_64.apk
 Для остальных систем — архив с бинарником, man-страницами и автодополнениями:
 
 ```bash
-tar xzf gv_0.4.0_linux_amd64.tar.gz
-sudo install -m755 gv_0.4.0_linux_amd64/bin/gv /usr/local/bin/gv
+tar xzf gv_0.4.1_linux_amd64.tar.gz
+sudo install -m755 gv_0.4.1_linux_amd64/bin/gv /usr/local/bin/gv
 ```
 
 Контрольные суммы всех артефактов — в `SHA256SUMS.gz` рядом с ними.
@@ -100,12 +100,12 @@ make build && sudo install -m755 bin/gv /usr/local/bin/gv
 ## Авторизация
 
 `gv auth login` открывает браузер. GitVerse не даёт device flow, вход идёт
-Authorization Code с PKCE, а на странице входа — GigaID. Приложение OAuth
-должно быть публичным клиентом и зарегистрировать ровно этот redirect:
-`http://127.0.0.1:53682/callback`. Его client id передаётся один раз:
+Authorization Code с PKCE, а на странице входа — GigaID. Публичный client id
+приложения `gv` вшит в программу. Redirect этого приложения ровно
+`http://127.0.0.1:53682/callback`. Секрет клиента не используется.
 
 ```bash
-gv auth login --client-id <uuid>
+gv auth login
 ```
 
 Для CI по-прежнему персональный токен со страницы
@@ -143,9 +143,9 @@ gv auth setup-git
 | `gv issue list\|view\|create\|comment\|edit\|close\|reopen\|delete\|develop\|sub` | Задачи |
 | `gv label list\|create\|edit` | Метки |
 | `gv milestone list\|view\|create\|edit\|close\|delete` | Этапы |
-| `gv project list\|view\|create\|edit\|close\|delete\|item-list\|item-add\|item-delete` | Проекты репозитория |
+| `gv project list\|view\|create\|edit\|close\|delete\|item-list\|item-add\|item-delete\|column` | Проекты репозитория и их колонки |
 | `gv org list` | Организации текущего пользователя |
-| `gv group tree\|view\|create\|edit\|delete\|grant` | Группы репозиториев организации |
+| `gv group tree\|view\|create\|edit\|delete\|grant\|invitation` | Группы репозиториев организации и приглашения в них |
 | `gv repo migrate` | Импорт репозитория из git, GitHub, Gitea или GitLab |
 | `gv issue types`, `gv issue attach` | Типы задач организации и вложения |
 | `gv run list\|view\|cancel\|rerun\|watch\|download` | Запуски Actions |
@@ -258,10 +258,19 @@ gv package delete gv --version 42     # удалить одну версию
 - `gv pr create --label-id` принимает **числовые id** меток: эндпоинт создания PR
   требует id. Имена смотрит `gv label list`. У `gv issue` метки задаются именами.
 - Удалить метку API не позволяет. Архивную метку `gv label list` скрывает.
-- `gv group` повторяет спецификацию 1.13. На 5 декабря 2026 живой API отвечал
-  `VALIDATION_ERROR` на эти запросы.
-- `gv auth login` не содержит вшитый client id: публичное OAuth-приложение
-  регистрируется один раз, redirect ровно `http://127.0.0.1:53682/callback`.
+- `gv group tree` шлёт `GET /orgs/{org}/repo-groups/tree` как в спецификации
+  1.13. На обеих организациях, `16tech` и `guardora-ai`, все проверенные
+  варианты запроса вернули `400 VALIDATION_ERROR`. По ответу сервера
+  определить источник ошибки не удалось.
+- `gv group invitation list` показывает приглашения, адресованные вам.
+  `list --group <id>` — исходящие приглашения группы. `accept` и `decline`
+  отвечают на своё приглашение, `cancel` отзывает исходящее.
+- `gv project column create|edit|delete` создаёт, меняет и удаляет колонку.
+  Удаление умеет `--move-to` и `--remove-tasks`. `gv project view` печатает
+  id колонки.
+- `gv auth login` открывает браузер через PKCE. Публичный client id приложения
+  `gv` вшит в программу, секрет клиента не передаётся. Redirect ровно
+  `http://127.0.0.1:53682/callback`. Установленные пакеты — версии 0.4.1, 0.3.2 и 0.3.1.
 - `gv issue edit --label/--assignee` **заменяют** списки целиком, потому что API принимает
   списки, а не дельты.
 - `gv issue list` по умолчанию отфильтровывает pull request'ы: как и в GitHub, они приходят

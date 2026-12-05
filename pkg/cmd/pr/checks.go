@@ -38,29 +38,34 @@ func NewCmdChecks(f *cmdutil.Factory) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			branch := pull.Head.Ref
-			branch = strings.TrimPrefix(branch, "refs/heads/")
+			sha := pull.Head.SHA
+			if sha == "" {
+				return fmt.Errorf("pull request #%d has no head SHA, so its checks cannot be matched", pull.Number)
+			}
+			branch := strings.TrimPrefix(pull.Head.Ref, "refs/heads/")
 			runs, err := api.ListWorkflowRuns(cmd.Context(), client, repo, api.RunListOptions{
 				Branch: branch,
-				Limit:  50,
 			})
 			if err != nil {
 				return err
 			}
-			sha := pull.Head.SHA
-			if sha != "" {
-				matched := runs[:0]
-				for i := range runs {
-					if runs[i].CommitSHA == sha {
-						matched = append(matched, runs[i])
-					}
+			matched := make([]api.ActionRun, 0, len(runs))
+			for i := range runs {
+				if runs[i].CommitSHA == sha {
+					matched = append(matched, runs[i])
 				}
-				runs = matched
 			}
+			runs = matched
 			if jsonOut.Enabled() {
-				return cmdutil.PrintJSON(f.IOStreams, runs, jsonOut.JQ, jsonOut.Template)
+				if err := cmdutil.PrintJSON(f.IOStreams, runs, jsonOut.JQ, jsonOut.Template); err != nil {
+					return err
+				}
+				return checkStatus(runs)
 			}
-			return printChecks(f, runs)
+			if err := printChecks(f, runs); err != nil {
+				return err
+			}
+			return checkStatus(runs)
 		},
 	}
 	cmd.Flags().BoolVar(&jsonOut.JSON, "json", false, "Output JSON")
@@ -92,4 +97,30 @@ func printChecks(f *cmdutil.Factory, runs []api.ActionRun) error {
 		tp.EndRow()
 	}
 	return tp.Render()
+}
+
+func checkStatus(runs []api.ActionRun) error {
+	if len(runs) == 0 {
+		return fmt.Errorf("no checks reported for this pull request")
+	}
+	var pending string
+	for i := range runs {
+		name := runs[i].Name
+		if name == "" {
+			name = runs[i].Title
+		}
+		switch strings.ToLower(runs[i].Status) {
+		case "success", "completed", "skipped", "neutral":
+		case "failure", "cancelled", "timed_out", "startup_failure", "action_required":
+			return fmt.Errorf("checks failed: %s is %s", name, runs[i].Status)
+		default:
+			if pending == "" {
+				pending = fmt.Sprintf("%s is %s", name, runs[i].Status)
+			}
+		}
+	}
+	if pending != "" {
+		return fmt.Errorf("checks pending: %s", pending)
+	}
+	return nil
 }

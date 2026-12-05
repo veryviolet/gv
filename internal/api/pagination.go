@@ -50,7 +50,14 @@ func nextPageURL(resp *http.Response, requestURL string, items, perPage int) str
 		page = 1
 	}
 	q.Set("page", strconv.Itoa(page+1))
-	q.Set("per_page", strconv.Itoa(perPage))
+	// Keep the page-size parameter the endpoint actually documents. Labels
+	// and projects use "limit"; sending "per_page" there is a 400.
+	if q.Get("limit") != "" {
+		q.Set("limit", strconv.Itoa(perPage))
+		q.Del("per_page")
+	} else {
+		q.Set("per_page", strconv.Itoa(perPage))
+	}
 	u.RawQuery = q.Encode()
 	return u.String()
 }
@@ -78,7 +85,11 @@ func (c *Client) Paginate(ctx context.Context, method, path string, limit int, f
 		return err
 	}
 	if u, err := url.Parse(next); err == nil {
-		if v := u.Query().Get("per_page"); v != "" {
+		if v := u.Query().Get("limit"); v != "" {
+			if n, err := strconv.Atoi(v); err == nil && n > 0 {
+				perPage = n
+			}
+		} else if v := u.Query().Get("per_page"); v != "" {
 			if n, err := strconv.Atoi(v); err == nil && n > 0 {
 				perPage = n
 			}

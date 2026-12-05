@@ -45,7 +45,10 @@ func NewCmdGitCredential(f *cmdutil.Factory) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			token, _ := cfg.Token(host)
+			token, err := cmdutil.ActiveToken(cfg, host)
+			if err != nil {
+				return err
+			}
 			if token == "" {
 				return cmdutil.ErrSilent
 			}

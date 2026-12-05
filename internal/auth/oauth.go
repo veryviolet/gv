@@ -25,6 +25,48 @@ import (
 // GitVerse rejects wildcards, so the port is fixed.
 const CallbackURL = "http://127.0.0.1:53682/callback"
 
+// successPage is what the browser shows after a matching redirect. It has to
+// stand on its own: the tab is no longer a GitVerse page.
+const successPage = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gv — вход выполнен</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: system-ui, sans-serif; background: #f3f5f7; color: #1c2430;
+  }
+  main { text-align: center; max-width: 26rem; padding: 2rem; }
+  .mark {
+    width: 4rem; height: 4rem; margin: 0 auto 1.25rem; border-radius: 999px;
+    display: grid; place-items: center; background: #e5f6ec; color: #0d7a3f;
+  }
+  h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 .6rem; }
+  p { margin: 0; line-height: 1.5; color: #526070; }
+  .name { margin-top: 2rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #8b97a6; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #12161c; color: #e7edf4; }
+    .mark { background: #163224; color: #8fd4ae; }
+    p { color: #a8b3c2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  </div>
+  <h1>Вход выполнен</h1>
+  <p>Вернитесь в терминал. Это окно можно закрыть.</p>
+  <p class="name">gv</p>
+</main>
+</body>
+</html>
+`
+
 // DefaultScopes is the set a full CLI needs. write includes the matching read.
 const DefaultScopes = "write:user write:repository write:organization write:package"
 
@@ -96,8 +138,8 @@ func ExchangeCode(ctx context.Context, host, clientID, clientSecret, redirect, c
 	form.Set("redirect_uri", redirect)
 	form.Set("client_id", clientID)
 	form.Set("code_verifier", verifier)
-	if clientSecret != "" {
-		form.Set("client_secret", clientSecret)
+	if secret := secretFor(clientID, clientSecret); secret != "" {
+		form.Set("client_secret", secret)
 	}
 	return postToken(ctx, host, form)
 }
@@ -109,21 +151,45 @@ func Refresh(ctx context.Context, host, clientID, clientSecret, refresh string) 
 	form.Set("grant_type", "refresh_token")
 	form.Set("refresh_token", refresh)
 	form.Set("client_id", clientID)
-	if clientSecret != "" {
-		form.Set("client_secret", clientSecret)
+	if secret := secretFor(clientID, clientSecret); secret != "" {
+		form.Set("client_secret", secret)
 	}
 	return postToken(ctx, host, form)
 }
 
+// secretFor drops a secret when the client is the built-in public gv
+// application. GV_OAUTH_CLIENT_SECRET or --client-secret may belong to a
+// different, confidential application and must not be sent with this id.
+func secretFor(clientID, clientSecret string) string {
+	if clientID == DefaultClientID {
+		return ""
+	}
+	return clientSecret
+}
+
+// tokenHTTP does not follow redirects. A 307 would otherwise resend the
+// authorization code or refresh token to another origin.
+var tokenHTTP = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		return http.ErrUseLastResponse
+	},
+}
+
+// tokenURL is the token endpoint. Tests point it at httptest; production
+// always uses https on the GitVerse host.
+var tokenURL = func(host string) string {
+	return "https://" + host + "/login/oauth/access_token"
+}
+
 func postToken(ctx context.Context, host string, form url.Values) (Token, error) {
-	endpoint := "https://" + host + "/login/oauth/access_token"
+	endpoint := tokenURL(host)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
 		return Token{}, err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := tokenHTTP.Do(req)
 	if err != nil {
 		return Token{}, err
 	}
@@ -137,68 +203,75 @@ func postToken(ctx context.Context, host string, form url.Values) (Token, error)
 		return Token{}, fmt.Errorf("reading the token response: %w", err)
 	}
 	if tok.Error != "" {
-		if tok.ErrorDesc != "" {
-			return Token{}, fmt.Errorf("%s: %s", tok.Error, tok.ErrorDesc)
-		}
-		return Token{}, fmt.Errorf("%s", tok.Error)
+		return Token{}, fmt.Errorf("token endpoint rejected the request: %s", tok.Error)
 	}
 	if resp.StatusCode >= 300 || tok.AccessToken == "" {
-		return Token{}, fmt.Errorf("token endpoint returned %s", strings.TrimSpace(string(body)))
+		return Token{}, fmt.Errorf("token endpoint returned HTTP %d", resp.StatusCode)
 	}
 	return tok, nil
 }
 
-// WaitCallback listens on CallbackURL until the browser is redirected back
-// or ctx ends. The returned code is checked against wantState.
-func WaitCallback(ctx context.Context, wantState string) (string, error) {
+// Callback is a loopback server that is already listening.
+type Callback struct {
+	done chan callbackResult
+	srv  *http.Server
+	ln   net.Listener
+}
+
+type callbackResult struct {
+	code string
+	err  error
+}
+
+// ListenCallback binds CallbackURL and returns before any browser is opened.
+// A request whose state does not match is rejected and ignored, so a stray
+// hit cannot abort the login that is still waiting.
+func ListenCallback(wantState string) (*Callback, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:53682")
 	if err != nil {
-		return "", fmt.Errorf("cannot listen on %s: %w", CallbackURL, err)
+		return nil, fmt.Errorf("cannot listen on %s: %w", CallbackURL, err)
 	}
-	defer ln.Close()
-
-	type result struct {
-		code string
-		err  error
-	}
-	done := make(chan result, 1)
-	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	cb := &Callback{done: make(chan callbackResult, 1), ln: ln}
+	cb.srv = &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/callback" {
 			http.NotFound(w, r)
 			return
 		}
 		q := r.URL.Query()
+		if q.Get("state") != wantState {
+			http.Error(w, "state did not match", http.StatusBadRequest)
+			return
+		}
 		if msg := q.Get("error"); msg != "" {
 			desc := q.Get("error_description")
 			if desc != "" {
 				msg = msg + ": " + desc
 			}
 			http.Error(w, msg, http.StatusBadRequest)
-			done <- result{err: fmt.Errorf("%s", msg)}
-			return
-		}
-		if q.Get("state") != wantState {
-			http.Error(w, "state did not match", http.StatusBadRequest)
-			done <- result{err: fmt.Errorf("OAuth state did not match; refusing the callback")}
+			cb.done <- callbackResult{err: fmt.Errorf("%s", msg)}
 			return
 		}
 		code := q.Get("code")
 		if code == "" {
 			http.Error(w, "missing code", http.StatusBadRequest)
-			done <- result{err: fmt.Errorf("the callback did not include a code")}
+			cb.done <- callbackResult{err: fmt.Errorf("the callback did not include a code")}
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>gv</title><p>Вход выполнен. Это окно можно закрыть.</p>`)
-		done <- result{code: code}
+		fmt.Fprint(w, successPage)
+		cb.done <- callbackResult{code: code}
 	})}
-	go srv.Serve(ln)
-	defer srv.Close()
+	go cb.srv.Serve(ln)
+	return cb, nil
+}
 
+// Wait blocks until a matching callback arrives or ctx ends.
+func (c *Callback) Wait(ctx context.Context) (string, error) {
+	defer c.srv.Close()
 	select {
 	case <-ctx.Done():
 		return "", ctx.Err()
-	case r := <-done:
+	case r := <-c.done:
 		return r.code, r.err
 	}
 }

@@ -77,6 +77,13 @@ func statusRun(ctx context.Context, opts *statusOptions) error {
 
 	failed := false
 	for _, host := range hosts {
+		if !opts.skipVerify {
+			if _, err := cmdutil.ActiveToken(cfg, host); err != nil {
+				fmt.Fprintf(ios.ErrOut, "%s %s: %s\n", cs.FailureIcon(), host, err)
+				failed = true
+				continue
+			}
+		}
 		token, source := cfg.Token(host)
 		fmt.Fprintf(ios.Out, "%s\n", cs.Bold(host))
 

@@ -44,8 +44,13 @@ cannot be removed this way; unset the variable instead.`,
 			}
 
 			user := cfg.User(host)
-			cfg.RemoveHost(host)
-			if err := cfg.Write(); err != nil {
+			if err := cfg.Lock(func() error {
+				if err := cfg.Reload(); err != nil {
+					return err
+				}
+				cfg.RemoveHost(host)
+				return cfg.Write()
+			}); err != nil {
 				return err
 			}
 

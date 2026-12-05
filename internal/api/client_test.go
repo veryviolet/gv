@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -223,5 +225,71 @@ func TestNoContentLeavesOutputUntouched(t *testing.T) {
 	}
 	if out.Login != "unchanged" {
 		t.Errorf("Login = %q, want unchanged", out.Login)
+	}
+}
+
+func TestPaginationDoesNotSendTokenOffHost(t *testing.T) {
+	var otherHits atomic.Int32
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		otherHits.Add(1)
+		if r.Header.Get("Authorization") != "" {
+			t.Errorf("foreign host received a token")
+		}
+		w.Write([]byte(`[]`))
+	}))
+	defer other.Close()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Link", `<`+other.URL+`/next>; rel="next"`)
+		w.Write([]byte(`[{}]`))
+	}))
+	defer srv.Close()
+
+	c := newTestClient(t, srv)
+	_, err := ListAll[map[string]any](context.Background(), c, "/items?per_page=1", 0)
+	if err == nil {
+		t.Fatal("expected refusal to follow a foreign Link")
+	}
+	if otherHits.Load() != 0 {
+		t.Fatalf("foreign server was contacted %d times", otherHits.Load())
+	}
+}
+
+func TestDebugStderrHidesSecretInSecondQueryParam(t *testing.T) {
+	const secret = "second-query-secret"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		fmt.Fprintf(w, `{"message":"see https://gitverse.ru/hook?owner=acme&value=%s"}`, secret)
+	}))
+	defer srv.Close()
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stderr
+	os.Stderr = w
+	t.Cleanup(func() { os.Stderr = old })
+	t.Setenv("GV_DEBUG", "1")
+	t.Setenv("GV_API_URL", srv.URL)
+
+	c, err := NewClientForHost("gitverse.ru", "token", "gv/test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = c.REST(context.Background(), http.MethodGet, "/user", nil, nil)
+	_ = w.Close()
+	logged, readErr := io.ReadAll(r)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if err == nil {
+		t.Fatal("expected an HTTP error")
+	}
+	if strings.Contains(string(logged), secret) || strings.Contains(err.Error(), secret) {
+		t.Fatalf("secret leaked:\nstderr: %s\nerr: %v", logged, err)
+	}
+	if !strings.Contains(string(logged), "value=***") {
+		t.Fatalf("debug log did not redact the second query parameter:\n%s", logged)
 	}
 }

@@ -45,7 +45,10 @@ input and never appears in the process list or the shell history.`,
 			if hostname != "" {
 				host = config.Host(hostname)
 			}
-			token, _ := cfg.Token(host)
+			token, err := cmdutil.ActiveToken(cfg, host)
+			if err != nil {
+				return err
+			}
 			if token == "" {
 				return cmdutil.NewAuthError(fmt.Errorf("no token found for %s", host))
 			}

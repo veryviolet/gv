@@ -48,7 +48,7 @@ func NewFactory() *Factory {
 	f := &Factory{
 		IOStreams:      io,
 		GitClient:      gitClient,
-		Browser:        browser.New("", io.Out, io.ErrOut),
+		Browser:        browser.New(""),
 		ExecutableName: "gv",
 	}
 
@@ -97,11 +97,26 @@ func NewFactory() *Factory {
 func AddRepoFlag(cmd *cobra.Command, f *Factory) {
 	cmd.PersistentFlags().StringP("repo", "R", "", "Select a repository using the `OWNER/REPO` format")
 	cmd.PersistentPreRunE = func(c *cobra.Command, args []string) error {
+		// A child PersistentPreRunE replaces the root one, so --hostname
+		// would otherwise be ignored on every command that takes -R.
+		if err := RunRootPreRun(c, args); err != nil {
+			return err
+		}
 		if nwo, _ := c.Flags().GetString("repo"); nwo != "" {
 			return f.OverrideBaseRepo(nwo)
 		}
 		return nil
 	}
+}
+
+// RunRootPreRun runs the root command's PersistentPreRunE. Cobra skips it
+// when a child command installs its own.
+func RunRootPreRun(c *cobra.Command, args []string) error {
+	root := c.Root()
+	if root == nil || root == c || root.PersistentPreRunE == nil {
+		return nil
+	}
+	return root.PersistentPreRunE(c, args)
 }
 
 // OverrideHost pins the GitVerse instance, as --hostname does.
@@ -153,26 +168,51 @@ func baseRepoFromRemotes(remotes git.RemoteSet, host string) (gvrepo.Interface, 
 // refreshedToken returns the credential to send, renewing an OAuth access
 // token that is expired or about to expire. Personal access tokens and
 // environment tokens are returned unchanged.
+// ActiveToken returns the credential to send, renewing an OAuth access token
+// that is expired or about to expire. Personal access tokens and environment
+// tokens are returned unchanged.
+func ActiveToken(cfg *config.Config, host string) (string, error) {
+	return refreshedToken(cfg, host)
+}
+
 func refreshedToken(cfg *config.Config, host string) (string, error) {
-	token, _ := cfg.Token(host)
-	access, refresh, expiry, clientID, ok := cfg.OAuthSession(host)
-	if !ok || !needsRefresh(expiry) {
-		if ok && access != "" {
-			return access, nil
-		}
+	if v := os.Getenv("GV_TOKEN"); v != "" {
+		return v, nil
+	}
+	if v := os.Getenv("GITVERSE_TOKEN"); v != "" {
+		return v, nil
+	}
+	if _, _, expiry, _, ok := cfg.OAuthSession(host); !ok || !needsRefresh(expiry) {
+		token, _ := cfg.Token(host)
 		return token, nil
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	tok, err := gvauth.Refresh(ctx, host, clientID, os.Getenv("GV_OAUTH_CLIENT_SECRET"), refresh)
-	if err != nil {
-		return "", fmt.Errorf("the GitVerse login expired and could not be refreshed: %w", err)
-	}
-	cfg.SetOAuthSession(host, cfg.User(host), tok.AccessToken, tok.RefreshToken, tok.Expiry(time.Now()).UTC().Format(time.RFC3339), clientID)
-	if err := cfg.Write(); err != nil {
-		return "", err
-	}
-	return tok.AccessToken, nil
+	var token string
+	err := cfg.Lock(func() error {
+		if err := cfg.Reload(); err != nil {
+			return err
+		}
+		token, _ = cfg.Token(host)
+		access, refresh, expiry, clientID, ok := cfg.OAuthSession(host)
+		if !ok || !needsRefresh(expiry) {
+			if ok && access != "" {
+				token = access
+			}
+			return nil
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		tok, err := gvauth.Refresh(ctx, host, clientID, os.Getenv("GV_OAUTH_CLIENT_SECRET"), refresh)
+		if err != nil {
+			return fmt.Errorf("the GitVerse login expired and could not be refreshed: %w", err)
+		}
+		cfg.SetOAuthSession(host, cfg.User(host), tok.AccessToken, tok.RefreshToken, tok.Expiry(time.Now()).UTC().Format(time.RFC3339), clientID)
+		if err := cfg.Write(); err != nil {
+			return err
+		}
+		token = tok.AccessToken
+		return nil
+	})
+	return token, err
 }
 
 func needsRefresh(expiry string) bool {

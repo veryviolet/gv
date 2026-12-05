@@ -22,12 +22,14 @@ import (
 // eachPage walks a wrapped list. page reports how many items the body held.
 // extra query values are sent on every page. limit 0 means no cap.
 func eachPage(ctx context.Context, c *Client, path string, extra url.Values, limit int, page func(body []byte) (int, error)) error {
-	perPage := 100
+	perPage := 50
 	if limit > 0 && limit < perPage {
 		perPage = limit
 	}
 	got := 0
-	for n := 1; n <= 50; n++ {
+	prev := ""
+	const maxPages = 1000
+	for n := 1; ; n++ {
 		q := url.Values{}
 		for k, vs := range extra {
 			for _, v := range vs {
@@ -66,11 +68,41 @@ func eachPage(ctx context.Context, c *Client, path string, extra url.Values, lim
 			return err
 		}
 		got += count
-		if count < perPage || (limit > 0 && got >= limit) {
+		sum := string(body)
+		if n > 1 && sum == prev {
+			return fmt.Errorf("page %d repeated the previous page", n)
+		}
+		prev = sum
+		var meta struct {
+			TotalCount int64 `json:"total_count"`
+		}
+		_ = json.Unmarshal(body, &meta)
+		if limit > 0 && got >= limit {
 			return nil
 		}
+		if meta.TotalCount > 0 && int64(got) >= meta.TotalCount {
+			return nil
+		}
+		// An empty page that has not reached total_count is a stall, not
+		// the end of the list. Stopping here would hide the unread tail.
+		if count == 0 {
+			if meta.TotalCount > int64(got) {
+				return fmt.Errorf("page %d was empty with %d of %d items", n, got, meta.TotalCount)
+			}
+			return nil
+		}
+		if meta.TotalCount == 0 && count < perPage {
+			return nil
+		}
+		// Cap only a walk that states no total. A fixed page cap would
+		// drop the last records when total_count needs more than that.
+		if meta.TotalCount == 0 && n >= maxPages {
+			return fmt.Errorf("stopped after %d pages with %d items", n, got)
+		}
+		if meta.TotalCount > 0 && int64(n) > meta.TotalCount {
+			return fmt.Errorf("page %d passed total_count %d with %d items", n, meta.TotalCount, got)
+		}
 	}
-	return nil
 }
 
 func decodeJSON(body []byte, out any) error {
@@ -84,7 +116,7 @@ func decodeJSON(body []byte, out any) error {
 
 // ListLabels lists the labels of a repository.
 func ListLabels(ctx context.Context, c *Client, repo gvrepo.Interface, limit int) ([]Label, error) {
-	return ListAll[Label](ctx, c, repoPath(repo, "labels"), limit)
+	return ListAll[Label](ctx, c, withQuery(repoPath(repo, "labels"), url.Values{"limit": {"100"}}), limit)
 }
 
 // GetLabel fetches one label by name.
@@ -223,7 +255,7 @@ func MilestoneByName(ctx context.Context, c *Client, repo gvrepo.Interface, name
 
 // ListProjects lists repository projects.
 func ListProjects(ctx context.Context, c *Client, repo gvrepo.Interface, limit int) ([]Project, error) {
-	return ListAll[Project](ctx, c, repoPath(repo, "projects"), limit)
+	return ListAll[Project](ctx, c, withQuery(repoPath(repo, "projects"), url.Values{"limit": {"100"}}), limit)
 }
 
 // GetProject fetches a project by id.
@@ -274,6 +306,40 @@ func AddProjectItem(ctx context.Context, c *Client, repo gvrepo.Interface, proje
 // DeleteProjectItem removes an item from a project.
 func DeleteProjectItem(ctx context.Context, c *Client, repo gvrepo.Interface, projectID, itemID int64) error {
 	return c.REST(ctx, http.MethodDelete, repoPath(repo, "projects/%d/items/%d", projectID, itemID), nil, nil)
+}
+
+// CreateProjectColumn adds a column to a project.
+func CreateProjectColumn(ctx context.Context, c *Client, repo gvrepo.Interface, projectID int64, in CreateProjectColumnRequest) (*ProjectColumn, error) {
+	var col ProjectColumn
+	path := repoPath(repo, "projects/%d/columns", projectID)
+	if err := c.RESTWithBody(ctx, http.MethodPost, path, in, &col); err != nil {
+		return nil, err
+	}
+	return &col, nil
+}
+
+// UpdateProjectColumn edits a column.
+func UpdateProjectColumn(ctx context.Context, c *Client, repo gvrepo.Interface, projectID, columnID int64, in UpdateProjectColumnRequest) (*ProjectColumn, error) {
+	var col ProjectColumn
+	path := repoPath(repo, "projects/%d/columns/%d", projectID, columnID)
+	if err := c.RESTWithBody(ctx, http.MethodPatch, path, in, &col); err != nil {
+		return nil, err
+	}
+	return &col, nil
+}
+
+// DeleteProjectColumn deletes a column. taskAction nil omits the query.
+// true moves tasks to moveStatusID; false removes them from the project.
+func DeleteProjectColumn(ctx context.Context, c *Client, repo gvrepo.Interface, projectID, columnID int64, taskAction *bool, moveStatusID int64) error {
+	q := url.Values{}
+	if taskAction != nil {
+		q.Set("task_action", strconv.FormatBool(*taskAction))
+	}
+	if moveStatusID > 0 {
+		q.Set("move_status_id", strconv.FormatInt(moveStatusID, 10))
+	}
+	path := withQuery(repoPath(repo, "projects/%d/columns/%d", projectID, columnID), q)
+	return c.REST(ctx, http.MethodDelete, path, nil, nil)
 }
 
 // ---------------------------------------------------------------- actions
@@ -328,12 +394,16 @@ func GetWorkflowRun(ctx context.Context, c *Client, repo gvrepo.Interface, id in
 
 // ListRunJobs lists the jobs of a run.
 func ListRunJobs(ctx context.Context, c *Client, repo gvrepo.Interface, runID int64) ([]ActionRunJob, error) {
-	var page JobsResponse
-	path := repoPath(repo, "actions/runs/%d/jobs", runID)
-	if err := c.REST(ctx, http.MethodGet, path, nil, &page); err != nil {
-		return nil, err
-	}
-	return page.Jobs, nil
+	var out []ActionRunJob
+	err := eachPage(ctx, c, repoPath(repo, "actions/runs/%d/jobs", runID), nil, 0, func(body []byte) (int, error) {
+		var page JobsResponse
+		if err := decodeJSON(body, &page); err != nil {
+			return 0, err
+		}
+		out = append(out, page.Jobs...)
+		return len(page.Jobs), nil
+	})
+	return out, err
 }
 
 // CancelWorkflowRun cancels a run.
@@ -392,11 +462,11 @@ func DispatchWorkflow(ctx context.Context, c *Client, repo gvrepo.Interface, wor
 		}
 	}
 	path := withQuery(repoPath(repo, "actions/workflows/%s/dispatches", url.PathEscape(workflow)), q)
-	var body any
-	if len(inputs) > 0 {
-		body = inputs
+	// The specification requires an inputs object. An omitted body is not one.
+	if inputs == nil {
+		inputs = map[string]string{}
 	}
-	return c.RESTWithBody(ctx, http.MethodPost, path, body, nil)
+	return c.RESTWithBody(ctx, http.MethodPost, path, inputs, nil)
 }
 
 // ListVariables lists Actions variables for a repository, or for an
@@ -452,9 +522,9 @@ func DeleteVariable(ctx context.Context, c *Client, repo gvrepo.Interface, org, 
 }
 
 func variablePath(repo gvrepo.Interface, org, name string) string {
-	base := repoPath(repo, "actions/variables")
-	if org != "" {
-		base = "/orgs/" + url.PathEscape(org) + "/actions/variables"
+	base := "/orgs/" + url.PathEscape(org) + "/actions/variables"
+	if org == "" {
+		base = repoPath(repo, "actions/variables")
 	}
 	if name == "" {
 		return base
@@ -495,9 +565,9 @@ func DeleteSecret(ctx context.Context, c *Client, repo gvrepo.Interface, org, na
 }
 
 func secretPath(repo gvrepo.Interface, org, name string) string {
-	base := repoPath(repo, "actions/secrets")
-	if org != "" {
-		base = "/orgs/" + url.PathEscape(org) + "/actions/secrets"
+	base := "/orgs/" + url.PathEscape(org) + "/actions/secrets"
+	if org == "" {
+		base = repoPath(repo, "actions/secrets")
 	}
 	if name == "" {
 		return base
@@ -608,7 +678,12 @@ func DeleteIssue(ctx context.Context, c *Client, repo gvrepo.Interface, id int64
 
 // ListSubIssues lists sub-issues of an issue.
 func ListSubIssues(ctx context.Context, c *Client, repo gvrepo.Interface, number int) ([]Issue, error) {
-	return ListAll[Issue](ctx, c, repoPath(repo, "issues/%d/sub_issues", number), 0)
+	var out []Issue
+	path := repoPath(repo, "issues/%d/sub_issues", number)
+	if err := c.REST(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // AddSubIssue links child as a sub-issue of parent.

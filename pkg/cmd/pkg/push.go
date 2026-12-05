@@ -51,7 +51,10 @@ fails until the existing version is deleted.`,
 				return err
 			}
 			host := f.Host()
-			token, _ := cfg.Token(host)
+			token, err := cmdutil.ActiveToken(cfg, host)
+			if err != nil {
+				return err
+			}
 			if token == "" {
 				return cmdutil.NewAuthError(fmt.Errorf("no token found for %s", host))
 			}

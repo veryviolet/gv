@@ -26,6 +26,9 @@ repository, or be created from --target when the release is published.`,
 
 	cmd.PersistentFlags().StringP("repo", "R", "", "Select a repository using the `OWNER/REPO` format")
 	cmd.PersistentPreRunE = func(c *cobra.Command, args []string) error {
+		if err := cmdutil.RunRootPreRun(c, args); err != nil {
+			return err
+		}
 		if nwo, _ := c.Flags().GetString("repo"); nwo != "" {
 			return f.OverrideBaseRepo(nwo)
 		}

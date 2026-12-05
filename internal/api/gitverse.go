@@ -177,6 +177,32 @@ func SetRepoGroupAssignment(ctx context.Context, c *Client, repo gvrepo.Interfac
 	return &a, nil
 }
 
+// ListMyRepoGroupInvitations lists invitations addressed to the current user.
+// Membership in the organization is not required.
+func ListMyRepoGroupInvitations(ctx context.Context, c *Client, org string, limit int) ([]RepoGroupInvitation, error) {
+	return ListAll[RepoGroupInvitation](ctx, c, orgPath(org, "repo-groups/invitations"), limit)
+}
+
+// AcceptRepoGroupInvitation accepts an invitation addressed to the current user.
+func AcceptRepoGroupInvitation(ctx context.Context, c *Client, org string, id int64) error {
+	return c.REST(ctx, http.MethodPatch, orgPath(org, "repo-groups/invitations/%d", id), nil, nil)
+}
+
+// DeclineRepoGroupInvitation declines an invitation addressed to the current user.
+func DeclineRepoGroupInvitation(ctx context.Context, c *Client, org string, id int64) error {
+	return c.REST(ctx, http.MethodDelete, orgPath(org, "repo-groups/invitations/%d", id), nil, nil)
+}
+
+// ListRepoGroupInvitations lists invitations a group has sent.
+func ListRepoGroupInvitations(ctx context.Context, c *Client, org string, groupID int64, limit int) ([]RepoGroupInvitation, error) {
+	return ListAll[RepoGroupInvitation](ctx, c, orgPath(org, "repo-groups/%d/invitations", groupID), limit)
+}
+
+// CancelRepoGroupInvitation cancels an invitation the group has sent.
+func CancelRepoGroupInvitation(ctx context.Context, c *Client, org string, groupID, invitationID int64) error {
+	return c.REST(ctx, http.MethodDelete, orgPath(org, "repo-groups/%d/invitations/%d", groupID, invitationID), nil, nil)
+}
+
 // ListIssueTypes lists the issue types of an organization.
 func ListIssueTypes(ctx context.Context, c *Client, org string) ([]IssueType, error) {
 	var list IssueTypeList

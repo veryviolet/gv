@@ -71,12 +71,7 @@ func DeleteReleaseByTag(ctx context.Context, c *Client, repo gvrepo.Interface, t
 
 // ListReleaseAssets lists the files attached to a release.
 func ListReleaseAssets(ctx context.Context, c *Client, repo gvrepo.Interface, id int64) ([]Attachment, error) {
-	var assets []Attachment
-	path := repoPath(repo, "releases/%d/assets", id)
-	if err := c.REST(ctx, http.MethodGet, path, nil, &assets); err != nil {
-		return nil, err
-	}
-	return assets, nil
+	return ListAll[Attachment](ctx, c, withQuery(repoPath(repo, "releases/%d/assets", id), url.Values{"per_page": {"50"}}), 0)
 }
 
 // DeleteReleaseAsset removes one attached file.

@@ -183,15 +183,15 @@ func NewCmdDelete(f *cmdutil.Factory) *cobra.Command {
 		Short: "Delete a milestone",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if !yes && !f.IOStreams.CanPrompt() {
-				return cmdutil.FlagErrorf("--yes is required when not running interactively")
-			}
 			m, repo, err := resolve(cmd, f, args[0])
 			if err != nil {
 				return err
 			}
 			client, err := f.HTTPClient()
 			if err != nil {
+				return err
+			}
+			if err := cmdutil.ConfirmExact(f.IOStreams, yes, "milestone "+m.Title, m.Title); err != nil {
 				return err
 			}
 			if err := api.DeleteMilestone(cmd.Context(), client, repo, m.ID); err != nil {

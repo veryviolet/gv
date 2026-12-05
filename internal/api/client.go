@@ -10,6 +10,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -87,7 +88,16 @@ func NewClient(opts ClientOptions) (*Client, error) {
 	}
 
 	return &Client{
-		http:       &http.Client{Transport: opts.Transport, Timeout: timeout},
+		http: &http.Client{
+			Transport: opts.Transport,
+			Timeout:   timeout,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) > 0 && !sameOrigin(req.URL, via[0].URL) {
+					return http.ErrUseLastResponse
+				}
+				return nil
+			},
+		},
 		baseURL:    u,
 		token:      opts.Token,
 		apiVersion: version,
@@ -157,14 +167,29 @@ func (c *Client) HasToken() bool { return c.token != "" }
 // ResolveURL turns an API path into an absolute URL. Absolute URLs pass through
 // unchanged so that callers can follow links returned by the API.
 func (c *Client) ResolveURL(p string) (string, error) {
-	if strings.HasPrefix(p, "http://") || strings.HasPrefix(p, "https://") {
-		return p, nil
-	}
-	ref, err := url.Parse(strings.TrimPrefix(p, "/"))
+	ref, err := url.Parse(p)
 	if err != nil {
 		return "", err
 	}
-	return c.baseURL.ResolveReference(ref).String(), nil
+	resolved := ref
+	if !ref.IsAbs() {
+		rel, err := url.Parse(strings.TrimPrefix(p, "/"))
+		if err != nil {
+			return "", err
+		}
+		resolved = c.baseURL.ResolveReference(rel)
+	}
+	if !sameOrigin(resolved, c.baseURL) {
+		return "", fmt.Errorf("refusing to send the token to %s", resolved.Host)
+	}
+	return resolved.String(), nil
+}
+
+func sameOrigin(a, b *url.URL) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	return strings.EqualFold(a.Scheme, b.Scheme) && strings.EqualFold(a.Host, b.Host)
 }
 
 // NewRequest builds a request with gv's standard headers applied.
@@ -230,7 +255,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 					return nil, req.Context().Err()
 				}
 			}
-			return nil, err
+			return nil, redactTransportErr(err)
 		}
 
 		if resp.StatusCode < 300 {
@@ -329,7 +354,7 @@ func (c *Client) logRequest(req *http.Request, body []byte) {
 	if c.debug == nil {
 		return
 	}
-	fmt.Fprintf(c.debug, "* Request %s %s\n", req.Method, req.URL)
+	fmt.Fprintf(c.debug, "* Request %s %s\n", req.Method, RedactURL(req.URL.String()))
 	for _, k := range []string{"Accept", "Content-Type", "User-Agent"} {
 		if v := req.Header.Get(k); v != "" {
 			fmt.Fprintf(c.debug, "> %s: %s\n", k, v)
@@ -339,7 +364,7 @@ func (c *Client) logRequest(req *http.Request, body []byte) {
 		fmt.Fprintf(c.debug, "> Authorization: Bearer ***\n")
 	}
 	if len(body) > 0 {
-		fmt.Fprintf(c.debug, "> %s\n", string(body))
+		fmt.Fprintf(c.debug, "> %s\n", RedactBody(body))
 	}
 }
 
@@ -349,8 +374,18 @@ func (c *Client) logResponse(resp *http.Response, body []byte) {
 	}
 	fmt.Fprintf(c.debug, "< HTTP %d\n", resp.StatusCode)
 	if len(body) > 0 {
-		fmt.Fprintf(c.debug, "< %s\n", string(body))
+		fmt.Fprintf(c.debug, "< %s\n", RedactText(string(RedactBody(body))))
 	}
+}
+
+func redactTransportErr(err error) error {
+	var ue *url.Error
+	if !errors.As(err, &ue) || ue == nil {
+		return err
+	}
+	copy := *ue
+	copy.URL = RedactURL(ue.URL)
+	return &copy
 }
 
 func isRetryableStatus(code int) bool {

@@ -244,6 +244,19 @@ func (c *Config) Pager() string {
 	return os.Getenv("PAGER")
 }
 
+// Reload replaces in-memory hosts with what is currently on disk. A refresh
+// in another process rotates the refresh token, and this process must not
+// keep using the copy it loaded at startup.
+func (c *Config) Reload() error {
+	fresh, err := loadFrom(c.dir)
+	if err != nil {
+		return err
+	}
+	c.general = fresh.general
+	c.hosts = fresh.hosts
+	return nil
+}
+
 // Write persists both files, keeping credentials at 0600 in a 0700 directory.
 func (c *Config) Write() error {
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {

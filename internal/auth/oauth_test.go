@@ -4,8 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
+	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -40,34 +43,124 @@ func TestPKCEChallengeMatchesVerifier(t *testing.T) {
 	}
 }
 
-func TestWaitCallbackChecksState(t *testing.T) {
+func TestExchangeAndRefreshDoNotFollowRedirects(t *testing.T) {
+	for _, status := range []int{http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			var hits int
+			other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				hits++
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer other.Close()
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Location", other.URL)
+				w.WriteHeader(status)
+			}))
+			defer srv.Close()
+			orig := tokenURL
+			tokenURL = func(string) string { return srv.URL + "/login/oauth/access_token" }
+			t.Cleanup(func() { tokenURL = orig })
+
+			ctx := context.Background()
+			if _, err := ExchangeCode(ctx, "gitverse.ru", "client", "", CallbackURL, "code", "verifier"); err == nil {
+				t.Fatal("ExchangeCode followed or accepted the redirect")
+			}
+			if _, err := Refresh(ctx, "gitverse.ru", "client", "", "refresh-token"); err == nil {
+				t.Fatal("Refresh followed or accepted the redirect")
+			}
+			if hits != 0 {
+				t.Fatalf("redirect target was contacted %d times", hits)
+			}
+		})
+	}
+}
+
+func TestBuiltInClientOmitsSecretOnExchangeAndRefresh(t *testing.T) {
+	const secret = "other-app-secret"
+	var bodies []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, string(raw))
+		fmt.Fprint(w, `{"access_token":"access","refresh_token":"refresh","expires_in":3600}`)
+	}))
+	defer srv.Close()
+	orig := tokenURL
+	tokenURL = func(string) string { return srv.URL + "/login/oauth/access_token" }
+	t.Cleanup(func() { tokenURL = orig })
+
+	ctx := context.Background()
+	if _, err := ExchangeCode(ctx, "gitverse.ru", DefaultClientID, secret, CallbackURL, "code", "verifier"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Refresh(ctx, "gitverse.ru", DefaultClientID, secret, "refresh-token"); err != nil {
+		t.Fatal(err)
+	}
+	if len(bodies) != 2 {
+		t.Fatalf("requests %d", len(bodies))
+	}
+	for _, body := range bodies {
+		if strings.Contains(body, secret) || strings.Contains(body, "client_secret") {
+			t.Fatalf("built-in client sent a secret: %s", body)
+		}
+	}
+
+	bodies = nil
+	if _, err := ExchangeCode(ctx, "gitverse.ru", "confidential-app", secret, CallbackURL, "code", "verifier"); err != nil {
+		t.Fatal(err)
+	}
+	if len(bodies) != 1 || !strings.Contains(bodies[0], "client_secret="+url.QueryEscape(secret)) {
+		t.Fatalf("confidential client dropped its secret: %v", bodies)
+	}
+}
+
+func TestListenCallbackIgnoresForeignState(t *testing.T) {
+	cb, err := ListenCallback("expected")
+	if err != nil {
+		t.Skipf("callback port is busy: %v", err)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	gotCh := make(chan string, 1)
 	errCh := make(chan error, 1)
 	go func() {
-		_, err := WaitCallback(ctx, "expected")
-		errCh <- err
-	}()
-	// Give the listener a moment to bind.
-	deadline := time.Now().Add(2 * time.Second)
-	var resp *http.Response
-	var err error
-	for time.Now().Before(deadline) {
-		resp, err = http.Get(CallbackURL + "?code=abc&state=wrong")
-		if err == nil {
-			break
+		code, err := cb.Wait(ctx)
+		if err != nil {
+			errCh <- err
+			return
 		}
-		time.Sleep(20 * time.Millisecond)
-	}
+		gotCh <- code
+	}()
+
+	resp, err := http.Get(CallbackURL + "?code=nope&state=wrong")
 	if err != nil {
-		t.Skipf("callback port is busy or did not bind: %v", err)
+		t.Fatal(err)
 	}
-	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusBadRequest {
-		t.Fatalf("status %d body %s", resp.StatusCode, body)
+		t.Fatalf("foreign state status %d", resp.StatusCode)
 	}
-	if err := <-errCh; err == nil || !strings.Contains(err.Error(), "state") {
-		t.Fatalf("wait error = %v", err)
+
+	resp, err = http.Get(CallbackURL + "?code=good&state=expected")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(body)
+	if !strings.Contains(page, "<h1>Вход выполнен</h1>") || !strings.Contains(page, "Это окно можно закрыть") {
+		t.Fatalf("success page:\n%s", page)
+	}
+	select {
+	case code := <-gotCh:
+		if code != "good" {
+			t.Fatalf("code %q", code)
+		}
+	case err := <-errCh:
+		t.Fatal(err)
+	case <-ctx.Done():
+		t.Fatal("timed out waiting for the matching callback")
 	}
 }

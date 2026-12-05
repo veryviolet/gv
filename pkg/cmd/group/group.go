@@ -24,13 +24,9 @@ func NewCmdGroup(f *cmdutil.Factory) *cobra.Command {
 		Long: `Work with GitVerse repository groups.
 
 A group belongs to an organization and can contain repositories and nested
-groups. The first argument of every command is the organization login.
-
-The published specification describes these endpoints. On 2026-12-05 the live
-API answered VALIDATION_ERROR to every call, so a failure here is the
-platform, not a missing flag.`,
+groups. The first argument of every command is the organization login.`,
 	}
-	cmd.AddCommand(newTree(f), newView(f), newCreate(f), newEdit(f), newDelete(f), newGrant(f))
+	cmd.AddCommand(newTree(f), newView(f), newCreate(f), newEdit(f), newDelete(f), newGrant(f), newInvitation(f))
 	return cmd
 }
 
@@ -201,15 +197,15 @@ func newDelete(f *cmdutil.Factory) *cobra.Command {
 		Short: "Delete a repository group",
 		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if !yes && !f.IOStreams.CanPrompt() {
-				return cmdutil.FlagErrorf("--yes is required when not running interactively")
-			}
 			id, err := parseID(args[1])
 			if err != nil {
 				return err
 			}
 			client, err := f.HTTPClient()
 			if err != nil {
+				return err
+			}
+			if err := cmdutil.ConfirmExact(f.IOStreams, yes, fmt.Sprintf("group %d", id), args[1]); err != nil {
 				return err
 			}
 			if err := api.DeleteRepoGroup(cmd.Context(), client, args[0], id); err != nil {

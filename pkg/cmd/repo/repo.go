@@ -19,6 +19,8 @@ Commands that take a repository accept it as "OWNER/REPO"; run inside a git
 repository with a GitVerse remote and the argument can be omitted.`,
 	}
 
+	cmdutil.AddRepoFlag(cmd, f)
+
 	cmd.AddCommand(NewCmdView(f))
 	cmd.AddCommand(NewCmdList(f))
 	cmd.AddCommand(NewCmdCreate(f))
@@ -27,6 +29,8 @@ repository with a GitVerse remote and the argument can be omitted.`,
 	cmd.AddCommand(NewCmdDelete(f))
 	cmd.AddCommand(NewCmdReadFile(f))
 	cmd.AddCommand(NewCmdMigrate(f))
+	cmd.AddCommand(NewCmdGroup(f))
+	cmd.AddCommand(NewCmdMigrateStatus(f))
 
 	return cmd
 }

@@ -43,18 +43,18 @@ func NewCmdLogin(f *cmdutil.Factory) *cobra.Command {
 		Long: `Log in through the browser, or store a personal access token.
 
 The browser flow is Authorization Code with PKCE. GitVerse signs the user in
-with GigaID on that page; device flow is not offered. The OAuth application
-must be a public client and must register this redirect exactly:
+with GigaID on that page; device flow is not offered. gv has a built-in
+public client id. The application redirect is exactly:
 
   ` + gvauth.CallbackURL + `
 
-Pass its client id with --client-id, or set GV_OAUTH_CLIENT_ID. The id is
-remembered after the first successful login.
+A public client has no secret. --client-id and GV_OAUTH_CLIENT_ID override
+the built-in id. --client-secret is only for a confidential application.
 
 --with-token reads a personal access token from standard input. That is the
 path for CI. Create one at https://gitverse.ru/settings/tokens.`,
 		Example: `  # open the browser and sign in with GigaID
-  $ gv auth login --client-id 00000000-0000-0000-0000-000000000000
+  $ gv auth login
 
   # read a personal access token from a file
   $ gv auth login --with-token < token.txt`,
@@ -127,15 +127,20 @@ func loginRun(ctx context.Context, opts *loginOptions) error {
 		login = user.DisplayName()
 	}
 
-	if refresh != "" {
-		cfg.SetOAuthSession(host, login, token, refresh, expiry, client)
-	} else {
-		cfg.SetToken(host, login, token)
-	}
-	if opts.gitProtocol != "" {
-		cfg.SetGitProtocol(host, opts.gitProtocol)
-	}
-	if err := cfg.Write(); err != nil {
+	if err := cfg.Lock(func() error {
+		if err := cfg.Reload(); err != nil {
+			return err
+		}
+		if refresh != "" {
+			cfg.SetOAuthSession(host, login, token, refresh, expiry, client)
+		} else {
+			cfg.SetToken(host, login, token)
+		}
+		if opts.gitProtocol != "" {
+			cfg.SetGitProtocol(host, opts.gitProtocol)
+		}
+		return cfg.Write()
+	}); err != nil {
 		return fmt.Errorf("failed to save the token: %w", err)
 	}
 
@@ -164,6 +169,9 @@ func browserLogin(ctx context.Context, opts *loginOptions, cfg *config.Config, h
 		}
 	}
 	if clientID == "" {
+		clientID = gvauth.DefaultClientID
+	}
+	if clientID == "" {
 		return "", "", "", "", fmt.Errorf("no OAuth client id. Register a public application with redirect %s and pass --client-id, or set GV_OAUTH_CLIENT_ID", gvauth.CallbackURL)
 	}
 
@@ -177,38 +185,31 @@ func browserLogin(ctx context.Context, opts *loginOptions, cfg *config.Config, h
 	}
 	authURL := gvauth.AuthorizeURL(host, clientID, gvauth.CallbackURL, opts.scopes, state, pkce.Challenge)
 
+	cb, err := gvauth.ListenCallback(state)
+	if err != nil {
+		return "", "", "", "", err
+	}
 	waitCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
-	codeCh := make(chan result, 1)
-	go func() {
-		code, err := gvauth.WaitCallback(waitCtx, state)
-		codeCh <- result{code, err}
-	}()
 
 	fmt.Fprintf(ios.ErrOut, "%s Sign in with GigaID in the browser.\n", cs.Bold("!"))
-	fmt.Fprintf(ios.ErrOut, "  %s\n", authURL)
+	fmt.Fprintf(ios.ErrOut, "\n  %s\n\n", cs.Cyan(authURL))
 	if err := opts.factory.Browser.Browse(authURL); err != nil {
-		fmt.Fprintf(ios.ErrOut, "Could not open a browser (%v). Open the URL above.\n", err)
+		fmt.Fprintf(ios.ErrOut, "Could not open a browser (%v). Open the address above.\n", err)
 	}
 
-	select {
-	case <-waitCtx.Done():
-		return "", "", "", "", fmt.Errorf("timed out waiting for the browser login")
-	case got := <-codeCh:
-		if got.err != nil {
-			return "", "", "", "", got.err
+	code, err := cb.Wait(waitCtx)
+	if err != nil {
+		if waitCtx.Err() != nil {
+			return "", "", "", "", fmt.Errorf("timed out waiting for the browser login")
 		}
-		tok, err := gvauth.ExchangeCode(ctx, host, clientID, opts.clientSecret, gvauth.CallbackURL, got.code, pkce.Verifier)
-		if err != nil {
-			return "", "", "", "", err
-		}
-		return tok.AccessToken, tok.RefreshToken, tok.Expiry(time.Now()).UTC().Format(time.RFC3339), clientID, nil
+		return "", "", "", "", err
 	}
-}
-
-type result struct {
-	code string
-	err  error
+	tok, err := gvauth.ExchangeCode(ctx, host, clientID, opts.clientSecret, gvauth.CallbackURL, code, pkce.Verifier)
+	if err != nil {
+		return "", "", "", "", err
+	}
+	return tok.AccessToken, tok.RefreshToken, tok.Expiry(time.Now()).UTC().Format(time.RFC3339), clientID, nil
 }
 
 // readToken obtains the token from stdin or an interactive prompt.

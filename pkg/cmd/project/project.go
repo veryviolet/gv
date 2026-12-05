@@ -35,6 +35,7 @@ call the project number.`,
 	cmd.AddCommand(NewCmdItemList(f))
 	cmd.AddCommand(NewCmdItemAdd(f))
 	cmd.AddCommand(NewCmdItemDelete(f))
+	cmd.AddCommand(NewCmdColumn(f))
 	return cmd
 }
 
