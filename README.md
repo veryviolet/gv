@@ -60,13 +60,13 @@ man-страницы и автодополнения для bash, zsh и fish.
 
 ```bash
 # Debian, Ubuntu, Astra — .deb выложен сжатым, см. примечание ниже
-gunzip -c gitverse-cli_0.3.1-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
+gunzip -c gitverse-cli_0.3.2-1_amd64.deb.gz > gv.deb && sudo dpkg -i gv.deb
 
 # Fedora, RHEL, Alma, Rocky, РЕД ОС
-gunzip -c gitverse-cli-0.3.1-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
+gunzip -c gitverse-cli-0.3.2-1.x86_64.rpm.gz > gv.rpm && sudo rpm -i gv.rpm
 
 # Alpine
-sudo apk add --allow-untrusted gitverse-cli_0.3.1-r1_x86_64.apk
+sudo apk add --allow-untrusted gitverse-cli_0.3.2-r1_x86_64.apk
 ```
 
 > **Почему `.deb.gz`, а не `.deb`.** GitVerse проверяет содержимое файла,
@@ -79,8 +79,8 @@ sudo apk add --allow-untrusted gitverse-cli_0.3.1-r1_x86_64.apk
 Для остальных систем — архив с бинарником, man-страницами и автодополнениями:
 
 ```bash
-tar xzf gv_0.3.1_linux_amd64.tar.gz
-sudo install -m755 gv_0.3.1_linux_amd64/bin/gv /usr/local/bin/gv
+tar xzf gv_0.3.2_linux_amd64.tar.gz
+sudo install -m755 gv_0.3.2_linux_amd64/bin/gv /usr/local/bin/gv
 ```
 
 Контрольные суммы всех артефактов — в `SHA256SUMS.gz` рядом с ними.
