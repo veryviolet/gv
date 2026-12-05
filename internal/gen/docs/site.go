@@ -115,7 +115,7 @@ func writePage(outDir string, p page) error {
 		`<a href="https://gitverse.ru/veryviolet/gv">Исходники</a>` +
 		`<a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>` + "\n")
 	b.WriteString(p.body)
-	b.WriteString("\n<footer>gv — консольный клиент GitVerse. Лицензия MIT.</footer>\n")
+	fmt.Fprintf(&b, "\n<footer>gv — консольный клиент GitVerse. Лицензия MIT. <a href=\"%s/sitemap.xml\">Карта сайта</a>.</footer>\n", siteBaseURL)
 	b.WriteString("</div>\n")
 	return os.WriteFile(filepath.Join(outDir, p.file), []byte(b.String()), 0o644)
 }
@@ -143,6 +143,10 @@ func softwareJSONLD(version string) string {
 // generateSite renders a static documentation site from the command tree.
 func generateSite(root *cobra.Command, outDir, version string) error {
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		return err
+	}
+	// Without this marker GitVerse Pages runs Jekyll and drops .md and .txt.
+	if err := os.WriteFile(filepath.Join(outDir, ".nojekyll"), nil, 0o644); err != nil {
 		return err
 	}
 
@@ -190,9 +194,9 @@ func generateSite(root *cobra.Command, outDir, version string) error {
 	if err := writeLLMsTxt(outDir); err != nil {
 		return err
 	}
-	if err := writeRobots(outDir); err != nil {
-		return err
-	}
+	// GitVerse Pages replaces robots.txt with "Sitemap: /sitemap.xml".
+	// That path is the host root, which is not this project, so the link
+	// opens the platform's "Pages instance" error. Do not publish one.
 	return writeSitemap(outDir, pages)
 }
 
@@ -216,14 +220,6 @@ func writeLLMsTxt(outDir string) error {
 `
 	body := fmt.Sprintf(text, siteBaseURL)
 	return os.WriteFile(filepath.Join(outDir, "llms.txt"), []byte(body), 0o644)
-}
-
-// writeRobots points crawlers that start at this project site at the sitemap.
-// A host-wide robots.txt would have to live at veryviolet.gitverse.site/robots.txt,
-// which this project site does not own.
-func writeRobots(outDir string) error {
-	text := "User-agent: *\nAllow: /\n\nSitemap: " + siteBaseURL + "/sitemap.xml\n"
-	return os.WriteFile(filepath.Join(outDir, "robots.txt"), []byte(text), 0o644)
 }
 
 // writeSitemap lists the pages for search engines. The file can be submitted
