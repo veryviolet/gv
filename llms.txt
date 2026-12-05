@@ -1,0 +1,14 @@
+# gv
+
+> Консольный клиент GitVerse, аналог gh. Справка в программе английская и совпадает с английским справочником.
+
+## Справочники
+
+- [Команды на русском](https://veryviolet.gitverse.site/gv/commands.ru.md): полное описание команд, флагов и примеров
+- [Commands in English](https://veryviolet.gitverse.site/gv/commands.md): the same reference `gv <command> --help` prints
+- [Установка](https://veryviolet.gitverse.site/gv/): apt, dnf, apk и go install
+
+## Репозиторий
+
+- [gitverse.ru/veryviolet/gv](https://gitverse.ru/veryviolet/gv)
+- [github.com/veryviolet/gv](https://github.com/veryviolet/gv)
