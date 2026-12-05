@@ -47,6 +47,7 @@ docs:
 	rm -rf share
 	$(GO) run ./internal/gen/docs -out share -version $(VERSION)
 	gzip -9 -n share/man/man1/*.1
+	$(GO) run ./internal/gen/docs -markdown docs -version $(VERSION)
 
 # site regenerates the static documentation published to GitVerse Pages.
 site:

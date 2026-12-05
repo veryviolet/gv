@@ -51,6 +51,10 @@ public client id. The application redirect is exactly:
 A public client has no secret. --client-id and GV_OAUTH_CLIENT_ID override
 the built-in id. --client-secret is only for a confidential application.
 
+The access token lasts one hour. gv refreshes it with the refresh token,
+which lasts 30 days and is rotated on every refresh. Log in again only after
+30 days without any gv command.
+
 --with-token reads a personal access token from standard input. That is the
 path for CI. Create one at https://gitverse.ru/settings/tokens.`,
 		Example: `  # open the browser and sign in with GigaID

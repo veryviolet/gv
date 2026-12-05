@@ -20,6 +20,7 @@ import (
 func main() {
 	outDir := flag.String("out", "share", "directory to write the generated files into")
 	siteDir := flag.String("site", "", "generate the static documentation site into this directory instead")
+	markdownDir := flag.String("markdown", "", "write docs/commands.md and docs/commands.ru.md into this directory")
 	// `go run` builds without the linker flags that stamp the version, so the
 	// Makefile passes it explicitly.
 	version := flag.String("version", build.Version, "version to document")
@@ -28,6 +29,14 @@ func main() {
 	f := cmdutil.NewFactory()
 	rootCmd := root.NewCmdRoot(f)
 	rootCmd.DisableAutoGenTag = true
+
+	if *markdownDir != "" {
+		if err := writeReference(rootCmd, *markdownDir); err != nil {
+			fail(err)
+		}
+		fmt.Fprintf(os.Stderr, "wrote the command reference to %s\n", *markdownDir)
+		return
+	}
 
 	if *siteDir != "" {
 		if err := generateSite(rootCmd, *siteDir, *version); err != nil {

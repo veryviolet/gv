@@ -92,7 +92,8 @@ func writePage(outDir string, p page) error {
 
 	fmt.Fprintf(&b, "<style>%s</style>\n", siteCSS)
 	b.WriteString("<body>\n<div class=\"wrap\">\n")
-	b.WriteString(`<header><nav><a href="./">gv</a><a href="commands.html">Команды</a>` +
+	b.WriteString(`<header><nav><a href="./">gv</a><a href="commands.html">Commands</a>` +
+		`<a href="commands.ru.html">Команды</a>` +
 		`<a href="https://gitverse.ru/veryviolet/gv">Исходники</a>` +
 		`<a href="https://gitverse.ru/veryviolet/gv/releases">Релизы</a></nav></header>` + "\n")
 	b.WriteString(p.body)
@@ -136,11 +137,16 @@ func generateSite(root *cobra.Command, outDir, version string) error {
 			jsonLD: softwareJSONLD(version),
 		},
 		{
-			file:  "commands.html",
-			title: "Справочник команд gv — GitVerse CLI",
-			description: "Полный справочник команд gv: auth, repo, pr, issue, release, package и api — " +
-				"флаги, примеры и описания для клиента GitVerse.",
-			body: commandsPage(root),
+			file:        "commands.html",
+			title:       "gv command reference — GitVerse CLI",
+			description: "Full English command reference for gv: auth, repo, pr, issue, release, package and api.",
+			body:        mustCommandsPage(root, "en"),
+		},
+		{
+			file:        "commands.ru.html",
+			title:       "Справочник команд gv — GitVerse CLI",
+			description: "Полный русский справочник команд gv: auth, repo, pr, issue, release, package и api.",
+			body:        mustCommandsPage(root, "ru"),
 		},
 	}
 
@@ -196,6 +202,8 @@ func landingPage(version string) string {
 gv pr list --state all
 gv issue create --title "Падает на старте" --body-file notes.md
 gv api /user --jq .login</code></pre>
+<p>Полный справочник: <a href="commands.ru.html">на русском</a> и <a href="commands.html">на английском</a>.
+В терминале <code>gv &lt;команда&gt; --help</code> печатает английский текст — тот же, что в английском справочнике.</p>
 
 <h2>Установка</h2>
 
@@ -276,7 +284,15 @@ gv repo list --template '{{range .}}{{tablerow .full_name .visibility}}{{end}}{{
 }
 
 // commandsPage renders the whole command tree: usage, flags and examples.
-func commandsPage(root *cobra.Command) string {
+func mustCommandsPage(root *cobra.Command, lang string) string {
+	page, err := commandsPage(root, lang)
+	if err != nil {
+		panic(err)
+	}
+	return page
+}
+
+func commandsPage(root *cobra.Command, lang string) (string, error) {
 	var cmds []*cobra.Command
 	var collect func(*cobra.Command)
 	collect = func(c *cobra.Command) {
@@ -291,49 +307,96 @@ func commandsPage(root *cobra.Command) string {
 	collect(root)
 
 	var b strings.Builder
-	b.WriteString("<h1>Справочник команд</h1>\n<ul class=\"toc\">\n")
+	if lang == "ru" {
+		b.WriteString("<h1>Справочник команд</h1>\n")
+		b.WriteString("<p>Тот же справочник на английском — <a href=\"commands.html\">Commands</a>. В терминале <code>gv &lt;команда&gt; --help</code> печатает английский текст.</p>\n")
+	} else {
+		b.WriteString("<h1>Command reference</h1>\n")
+		b.WriteString("<p>The same reference in Russian is <a href=\"commands.ru.html\">Команды</a>. <code>gv &lt;command&gt; --help</code> prints this English text.</p>\n")
+	}
+	b.WriteString("<ul class=\"toc\">\n")
 	for _, c := range cmds[1:] {
 		path := c.CommandPath()
 		fmt.Fprintf(&b, "<li><a href=\"#%s\"><code>%s</code></a></li>\n", anchor(path), html.EscapeString(path))
 	}
 	b.WriteString("</ul>\n")
 
+	var missing []string
 	for _, c := range cmds {
-		b.WriteString(commandSection(c))
+		section, miss := commandSection(c, lang)
+		missing = append(missing, miss...)
+		b.WriteString(section)
 	}
-	return b.String()
+	if len(missing) > 0 {
+		return "", fmt.Errorf("missing %s help text:\n%s", lang, strings.Join(missing, "\n"))
+	}
+	return b.String(), nil
 }
 
-func commandSection(c *cobra.Command) string {
+func commandSection(c *cobra.Command, lang string) (string, []string) {
 	path := c.CommandPath()
+	var miss []string
+	short := c.Short
+	long := strings.TrimSpace(c.Long)
+	example := strings.TrimSpace(c.Example)
+	if lang == "ru" {
+		var ok bool
+		short, ok = ruShort[path]
+		if !ok || short == "" {
+			miss = append(miss, path+" short")
+		}
+		if strings.TrimSpace(c.Long) != "" {
+			long, ok = ruLong[path]
+			if !ok || strings.TrimSpace(long) == "" {
+				miss = append(miss, path+" long")
+			}
+		}
+		if strings.TrimSpace(c.Example) != "" {
+			example, ok = ruExample[path]
+			if !ok || strings.TrimSpace(example) == "" {
+				miss = append(miss, path+" example")
+			}
+		}
+	}
 	var b strings.Builder
-
 	fmt.Fprintf(&b, "\n<div class=\"cmd\" id=\"%s\">\n", anchor(path))
 	fmt.Fprintf(&b, "<h2><code>%s</code></h2>\n", html.EscapeString(path))
-	if c.Short != "" {
-		fmt.Fprintf(&b, "<p>%s</p>\n", html.EscapeString(c.Short))
+	if short != "" {
+		fmt.Fprintf(&b, "<p>%s</p>\n", html.EscapeString(short))
 	}
-	if long := strings.TrimSpace(c.Long); long != "" && long != c.Short {
+	if long != "" && long != short {
 		fmt.Fprintf(&b, "<p>%s</p>\n", paragraphs(long))
 	}
 	fmt.Fprintf(&b, "<pre><code>%s</code></pre>\n", html.EscapeString(c.UseLine()))
 
-	if flags := flagRows(c.NonInheritedFlags()); flags != "" {
-		b.WriteString("<h3>Флаги</h3>\n<table>\n<tr><th>Флаг</th><th>Описание</th></tr>\n")
+	flags, m := flagRows(c.NonInheritedFlags(), lang, path)
+	miss = append(miss, m...)
+	if flags != "" {
+		if lang == "ru" {
+			b.WriteString("<h3>Флаги</h3>\n<table>\n<tr><th>Флаг</th><th>Описание</th></tr>\n")
+		} else {
+			b.WriteString("<h3>Flags</h3>\n<table>\n<tr><th>Flag</th><th>Description</th></tr>\n")
+		}
 		b.WriteString(flags)
 		b.WriteString("</table>\n")
 	}
-	if example := strings.TrimSpace(c.Example); example != "" {
-		fmt.Fprintf(&b, "<h3>Примеры</h3>\n<pre><code>%s</code></pre>\n", html.EscapeString(example))
+	if example != "" {
+		if lang == "ru" {
+			b.WriteString("<h3>Примеры</h3>\n")
+		} else {
+			b.WriteString("<h3>Examples</h3>\n")
+		}
+		fmt.Fprintf(&b, "<pre><code>%s</code></pre>\n", html.EscapeString(example))
 	}
 	b.WriteString("</div>\n")
-	return b.String()
+	return b.String(), miss
 }
 
-func flagRows(fs *pflag.FlagSet) string {
+func flagRows(fs *pflag.FlagSet, lang, path string) (string, []string) {
 	var b strings.Builder
+	var miss []string
 	fs.VisitAll(func(f *pflag.Flag) {
-		if f.Hidden {
+		if f.Hidden || f.Name == "help" {
 			return
 		}
 		name := "--" + f.Name
@@ -343,10 +406,20 @@ func flagRows(fs *pflag.FlagSet) string {
 		if varname, _ := pflag.UnquoteUsage(f); varname != "" && f.Value.Type() != "bool" {
 			name += " &lt;" + html.EscapeString(varname) + "&gt;"
 		}
-		_, usage := pflag.UnquoteUsage(f)
+		usage := f.Usage
+		if lang == "ru" {
+			tr, ok := ruFlag[f.Usage]
+			if !ok {
+				miss = append(miss, path+" flag "+f.Name+": "+f.Usage)
+			} else {
+				usage = tr
+			}
+		} else {
+			_, usage = pflag.UnquoteUsage(f)
+		}
 		fmt.Fprintf(&b, "<tr><td><code>%s</code></td><td>%s</td></tr>\n", name, html.EscapeString(usage))
 	})
-	return b.String()
+	return b.String(), miss
 }
 
 // paragraphs turns blank-line-separated text into HTML paragraphs.
