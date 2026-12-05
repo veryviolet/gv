@@ -20,7 +20,7 @@
   "alternateName": ["gitverse-cli", "GitVerse из командной строки"],
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Linux, macOS, Windows",
-  "softwareVersion": "0.4.1",
+  "softwareVersion": "0.4.2",
   "description": "Консольный клиент GitVerse по образцу gh: репозитории, pull request'ы, задачи, релизы, пакеты и контейнеры.",
   "url": "https://veryviolet.gitverse.site/gv/",
   "codeRepository": "https://gitverse.ru/veryviolet/gv",
@@ -102,13 +102,13 @@ epoch <code>1:</code>, из-за которого его версия всегд
 <a href="https://gitverse.ru/veryviolet/gv/releases">релизах</a>. В пакет входят бинарник,
 man-страницы и автодополнения для bash, zsh и fish.</p>
 <pre><code># Debian, Ubuntu, Astra
-gunzip -c gitverse-cli_0.4.1-1_amd64.deb.gz &gt; gv.deb &amp;&amp; sudo dpkg -i gv.deb
+gunzip -c gitverse-cli_0.4.2-1_amd64.deb.gz &gt; gv.deb &amp;&amp; sudo dpkg -i gv.deb
 
 # Fedora, RHEL, Alma, Rocky, РЕД ОС
-gunzip -c gitverse-cli-0.4.1-1.x86_64.rpm.gz &gt; gv.rpm &amp;&amp; sudo rpm -i gv.rpm
+gunzip -c gitverse-cli-0.4.2-1.x86_64.rpm.gz &gt; gv.rpm &amp;&amp; sudo rpm -i gv.rpm
 
 # Alpine
-sudo apk add --allow-untrusted gitverse-cli_0.4.1-r1_x86_64.apk</code></pre>
+sudo apk add --allow-untrusted gitverse-cli_0.4.2-r1_x86_64.apk</code></pre>
 
 
 <h2>Авторизация</h2>
@@ -141,7 +141,7 @@ gv repo list --template '{{range .}}{{tablerow .full_name .visibility}}{{end}}{{
 <tr><td><code>gh search repos</code></td><td>Из поиска доступен только поиск пользователей</td></tr>
 </table>
 
-<p class="muted">Документация собрана для версии <code>v0.4.1</code>.</p>
+<p class="muted">Документация собрана для версии <code>v0.4.2</code>.</p>
 
 <footer>gv — консольный клиент GitVerse. Лицензия MIT.</footer>
 </div>
