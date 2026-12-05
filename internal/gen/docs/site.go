@@ -92,7 +92,7 @@ func writePage(outDir string, p page) error {
 		href := siteBaseURL + "/" + a.file
 		fmt.Fprintf(&b, "<link rel=\"alternate\" hreflang=\"%s\" href=\"%s\">\n", html.EscapeString(a.lang), html.EscapeString(href))
 	}
-	fmt.Fprintf(&b, "<link rel=\"alternate\" type=\"text/plain\" href=\"%s/llms.txt\" title=\"llms.txt\">\n", siteBaseURL)
+	fmt.Fprintf(&b, "<link rel=\"alternate\" type=\"text/html\" href=\"%s/llms.html\" title=\"Для агентов\">\n", siteBaseURL)
 
 	// Open Graph, so links shared in chats and posts render with a title and
 	// a summary instead of a bare URL.
@@ -181,6 +181,13 @@ func generateSite(root *cobra.Command, outDir, version string) error {
 			},
 			body: mustCommandsPage(root, "ru"),
 		},
+		{
+			file:        "llms.html",
+			title:       "gv для агентов — GitVerse CLI",
+			description: "Короткие ссылки на русский и английский справочник команд gv и на репозиторий.",
+			lang:        "ru",
+			body:        llmsPage(),
+		},
 	}
 
 	for _, p := range pages {
@@ -188,38 +195,24 @@ func generateSite(root *cobra.Command, outDir, version string) error {
 			return err
 		}
 	}
-	if err := writeReference(root, outDir); err != nil {
-		return err
-	}
-	if err := writeLLMsTxt(outDir); err != nil {
-		return err
-	}
-	// GitVerse Pages replaces robots.txt with "Sitemap: /sitemap.xml".
-	// That path is the host root, which is not this project, so the link
-	// opens the platform's "Pages instance" error. Do not publish one.
+	// GitVerse Pages serves HTML and this sitemap. It does not serve .md or .txt:
+	// those URLs are the platform 404. robots.txt is replaced with a pointer at
+	// /sitemap.xml on the host root, which is the "Pages instance" error.
 	return writeSitemap(outDir, pages)
 }
 
-// writeLLMsTxt is the plain-text index agents fetch before reading HTML.
-// https://llmstxt.org puts it at /llms.txt of the site the project publishes.
-func writeLLMsTxt(outDir string) error {
-	text := `# gv
-
-> Консольный клиент GitVerse, аналог gh. Справка в программе английская и совпадает с английским справочником.
-
-## Справочники
-
-- [Команды на русском](%[1]s/commands.ru.md): полное описание команд, флагов и примеров
-- [Commands in English](%[1]s/commands.md): the same reference ` + "`gv <command> --help`" + ` prints
-- [Установка](%[1]s/): apt, dnf, apk и go install
-
-## Репозиторий
-
-- [gitverse.ru/veryviolet/gv](https://gitverse.ru/veryviolet/gv)
-- [github.com/veryviolet/gv](https://github.com/veryviolet/gv)
+func llmsPage() string {
+	return `<h1>gv для агентов</h1>
+<p>Справка в программе английская. Её печатает <code>gv &lt;команда&gt; --help</code>.</p>
+<ul>
+<li><a href="commands.ru.html">Справочник на русском</a></li>
+<li><a href="commands.html">Command reference in English</a></li>
+<li><a href="./">Установка</a></li>
+<li><a href="https://gitverse.ru/veryviolet/gv">gitverse.ru/veryviolet/gv</a></li>
+<li><a href="https://github.com/veryviolet/gv">github.com/veryviolet/gv</a></li>
+</ul>
+<p>В склонированном репозитории те же тексты лежат в <code>docs/commands.md</code> и <code>docs/commands.ru.md</code>. Указатель для агента — <code>AGENTS.md</code> и <code>.grok/skills/gv/SKILL.md</code>.</p>
 `
-	body := fmt.Sprintf(text, siteBaseURL)
-	return os.WriteFile(filepath.Join(outDir, "llms.txt"), []byte(body), 0o644)
 }
 
 // writeSitemap lists the pages for search engines. The file can be submitted
@@ -242,10 +235,6 @@ func writeSitemap(outDir string, pages []page) error {
 		}
 		fmt.Fprintf(&b, "  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>%s</priority></url>\n",
 			html.EscapeString(loc), today, priority)
-	}
-	for _, extra := range []string{"commands.md", "commands.ru.md", "llms.txt"} {
-		fmt.Fprintf(&b, "  <url><loc>%s/%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>\n",
-			siteBaseURL, extra, today)
 	}
 	b.WriteString("</urlset>\n")
 

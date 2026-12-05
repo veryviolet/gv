@@ -19,9 +19,9 @@ gv <command> --help
 
 The same text, plus the Russian reference:
 
-- English: `docs/commands.md` in this repo, or https://veryviolet.gitverse.site/gv/commands.md
-- Russian: `docs/commands.ru.md`, or https://veryviolet.gitverse.site/gv/commands.ru.md
-- Index: https://veryviolet.gitverse.site/gv/llms.txt
+- English: `docs/commands.md` in this repo, or https://veryviolet.gitverse.site/gv/commands.html
+- Russian: `docs/commands.ru.md`, or https://veryviolet.gitverse.site/gv/commands.ru.html
+- Index: https://veryviolet.gitverse.site/gv/llms.html
 
 Read the reference for the command you are about to run. Do not invent flags.
 

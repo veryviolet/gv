@@ -17,9 +17,9 @@ gv api /user --jq .login
 Документация, её же читают поисковики и агенты:
 
 - сайт и установка: <https://veryviolet.gitverse.site/gv>
-- справочник по-русски: <https://veryviolet.gitverse.site/gv/commands.ru.md>
-- command reference in English, тот же текст, что `gv <команда> --help`: <https://veryviolet.gitverse.site/gv/commands.md>
-- короткий указатель для агентов: <https://veryviolet.gitverse.site/gv/llms.txt> и [AGENTS.md](AGENTS.md)
+- справочник по-русски: <https://veryviolet.gitverse.site/gv/commands.ru.html>
+- command reference in English, тот же текст, что `gv <команда> --help`: <https://veryviolet.gitverse.site/gv/commands.html>
+- короткий указатель для агентов: <https://veryviolet.gitverse.site/gv/llms.html> и [AGENTS.md](AGENTS.md)
 
 ## Установка
 

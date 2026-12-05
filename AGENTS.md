@@ -4,9 +4,9 @@ gv is the GitVerse command-line client. Help printed by the binary is English.
 
 Public copies, for an agent that has not cloned the repo:
 
-- <https://veryviolet.gitverse.site/gv/llms.txt>
-- English reference: <https://veryviolet.gitverse.site/gv/commands.md>
-- Russian reference: <https://veryviolet.gitverse.site/gv/commands.ru.md>
+- <https://veryviolet.gitverse.site/gv/llms.html>
+- English reference: <https://veryviolet.gitverse.site/gv/commands.html>
+- Russian reference: <https://veryviolet.gitverse.site/gv/commands.ru.html>
 
 In this checkout, the same text is:
 
